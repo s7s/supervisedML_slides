@@ -4,6 +4,7 @@
    - id     the slide's link: decks/01-introduction/#/<id>
    - steps  how many moments it has. Each clicker press plays the next one.
    - part   starts a new group in the slide menu
+   - thumb  the moment shown in the slide menu, when the last one is not the best
    - tight  true when larger phone labels would collide, so they grow less
    - film   { id, title, ratio } plays a YouTube video as the last moment
    - say    one caption per moment (a missing entry keeps the previous caption)
@@ -76,6 +77,7 @@
     over?.close();
     over = window.open('', '_blank', `popup,width=${w},height=${h},left=${left},top=${top}`);
     if (!over) return;
+    fill = !!document.fullscreenElement; // The window ends full screen, so the next press brings it back.
     e.preventDefault(); over.location.href = e.currentTarget.href;
   }
 
@@ -145,7 +147,7 @@
     return {
       section,
       show(n, instant) {
-        s.step = n; site?.close(); over?.close(); over = null;
+        s.step = n;
         section.classList.toggle('snap', !!instant);
         const text = (def.say || []).slice(0, n + 1).filter((v) => v !== undefined).pop();
         if (text !== undefined) say.textContent = text;
@@ -173,18 +175,46 @@
     };
   }
 
+  /* Small pictures of the slides for the menu, drawn from the scenes themselves the first time they come into view.
+     Each has its own shadow root, so the phone layout and the ids in the deck do not touch it. */
+  function thumbnails(scenes, box) {
+    const css = [...document.querySelectorAll('link[rel="stylesheet"]')].map((l) => `<link rel="stylesheet" href="${l.href}">`).join('');
+    const draw = (e) => {
+      const d = scenes[e.dataset.thumb], last = d.film ? d.steps - 1 : d.steps || 1, m = scene({ ...d, film: null, steps: last });
+      m.section.removeAttribute('id'); m.section.classList.add('present');
+      const root = e.attachShadow({ mode: 'open' });
+      root.innerHTML = `${css}<div class="reveal" style="width:1280px;height:720px;visibility:hidden;transform-origin:0 0;transform:scale(${e.clientWidth / 1280})"><div class="slides"></div></div>`;
+      const frame = root.lastElementChild; frame.firstElementChild.append(m.section);
+      m.show(d.thumb ?? last - 1, true);
+      Promise.all([...root.querySelectorAll('link')].map((l) => new Promise((ok) => { l.onload = l.onerror = ok; }))).then(() => { frame.style.visibility = ''; });
+    };
+    const seen = new IntersectionObserver((all) => { for (const { target, isIntersecting } of all) if (isIntersecting) { seen.unobserve(target); draw(target); } }, { root: box, rootMargin: '400px' });
+    for (const e of box.querySelectorAll('[data-thumb]')) seen.observe(e);
+  }
+
   /* The hidden list of slides. Opens with the corner button or M, closes with Esc or a click outside. */
   function slideMenu(scenes, flip) {
     const box = document.createElement('dialog'), open = document.createElement('button');
     box.className = 'menu'; box.setAttribute('aria-label', 'Slides');
-    box.innerHTML = `<p class="top"><a href="../../index.html">All lectures</a><button type="button" data-flip>Light or dark</button><button type="button" data-close>Close</button></p><ol>${scenes.map((d, i) => `${d.part ? `<li class="part">${d.part}</li>` : ''}<li><a href="#/${d.id}" data-i="${i}"><span>${i + 1}</span>${d.title}</a></li>`).join('')}</ol>`;
+    box.innerHTML = `<p class="top"><a href="../../index.html">All lectures</a><button type="button" data-flip>Light or dark</button><button type="button" data-close>Close</button></p><ol>${scenes.map((d, i) => `${d.part ? `<li class="part">${d.part}</li>` : ''}<li><a href="#/${d.id}" data-i="${i}"><span data-thumb="${i}" aria-hidden="true" inert></span><b><span>${i + 1}</span> ${d.title}</b></a></li>`).join('')}</ol>`;
     Object.assign(open, { className: 'open', type: 'button' }); open.setAttribute('aria-label', 'Show all slides');
     document.body.append(open, box);
+    let drawn = false;
     const links = [...box.querySelectorAll('[data-i]')];
+    // In full screen the browser keeps Esc for itself: close the menu too, and let the next press fill the screen again.
+    document.addEventListener('fullscreenchange', () => {
+      if (!box.open) return;
+      const top = box.scrollTop, had = document.activeElement;
+      box.close();
+      if (!document.fullscreenElement) { fill = true; return; }
+      // Full screen started while the menu was opening, which puts the page above it. Bring the menu back on top.
+      box.showModal(); box.scrollTop = top; setTimeout(() => had?.focus({ preventScroll: true }), 50);
+    });
     const show = () => {
       const now = Reveal.getIndices().h;
       links.forEach((a, i) => (i === now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-      box.showModal(); links[now].focus({ preventScroll: true }); links[now].scrollIntoView({ block: 'center' });
+      box.showModal(); if (!drawn) { drawn = true; thumbnails(scenes, box); }
+      links[now].focus({ preventScroll: true }); links[now].scrollIntoView({ block: 'center' });
     };
     open.addEventListener('click', show);
     box.addEventListener('close', () => document.activeElement?.blur());
@@ -234,12 +264,29 @@
     });
   }
 
+  /* The deck fills the screen. Browsers allow this only after a press, click or tap, so the first one does it.
+     Esc leaves full screen and it stays that way; F switches it. iPhones do not offer it to web pages. */
+  let fill = !/[?&]receiver/.test(location.search);
+  function fullScreen() {
+    const root = document.documentElement;
+    if (!root.requestFullscreen) return;
+    const go = () => { if (!fill) return; fill = false; if (!document.fullscreenElement) root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); };
+    addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || ['Escape', 'Shift', 'Control', 'Alt', 'Meta', 'Tab', 's', 'S'].includes(e.key)) return;
+      if (e.key.toLowerCase() !== 'f') return go();
+      fill = false; // reveal.js opens full screen with F, this closes it
+      if (document.fullscreenElement) { e.stopImmediatePropagation(); document.exitFullscreen(); }
+    }, true);
+    addEventListener('click', (e) => { if (!e.target.closest?.('a:not([data-i], [data-site])')) go(); }, true);
+  }
+
   function start(scenes) {
     const root = document.documentElement, slides = document.querySelector('.slides');
     const made = new Map(scenes.map((d) => { const m = scene(d); slides.append(m.section); return [m.section, m]; }));
     const theme = (t) => { root.dataset.mode = t; try { localStorage.setItem('ml-mode', t); } catch {} };
     const flip = () => theme(root.dataset.mode === 'dark' ? 'light' : 'dark');
 
+    fullScreen();
     // Clicker keys always move the deck, even right after someone used a demo.
     addEventListener('keydown', (e) => {
       if (menu.keys(e)) return;
@@ -268,6 +315,7 @@
     const sync = (instant) => {
       const m = made.get(Reveal.getCurrentSlide());
       if (!m) return;
+      site?.close(); over?.close(); over = null;
       m.show(m.section.querySelectorAll('.fragment.visible').length, instant);
       if (m !== now) { now?.leave(); now = m; m.enter(); }
     };
