@@ -1,0 +1,287 @@
+/* Builds a reveal.js deck from a list of scenes.
+
+   A scene is { id, title, steps, say, notes, draw(s) }.
+   - id     the slide's link: decks/01-introduction/#/<id>
+   - steps  how many moments it has. Each clicker press plays the next one.
+   - part   starts a new group in the slide menu
+   - tight  true when larger phone labels would collide, so they grow less
+   - film   { id, title, ratio } plays a YouTube video as the last moment
+   - say    one caption per moment (a missing entry keeps the previous caption)
+   - draw   adds pictures with s.g(), s.t() and s.pen(). Each picture lists where it is
+            at each step, so going forward, going back and opening a link all give the same frame.
+   A link with data-site in a scene opens its website inside the slide. For a website that forbids this,
+   data-window opens it in a window over the slide. */
+(() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* A YouTube video that fills the frame at one step. It is loaded only then, and removed afterwards so the sound stops.
+     YouTube refuses to play in a page opened as a file, so there (or offline) the link shows instead. */
+  function film({ id, title, ratio = 16 / 9 }, at, section) {
+    const box = Object.assign(document.createElement('div'), { className: 'film', innerHTML: `<a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Watch it on YouTube</a>` });
+    box.style.setProperty('--ratio', ratio);
+    section.append(box);
+    let frame = null;
+    const stop = () => { clearInterval(watch); frame?.remove(); frame = null; };
+    // Some hosts block other sites inside the page.
+    document.addEventListener('securitypolicyviolation', (e) => { if (frame && e.blockedURI.startsWith(new URL(frame.src).origin)) stop(); });
+    // After a mouse click inside the video, give the keyboard back to the clicker. Tab can still enter the video.
+    let tabbed = false, watch = 0;
+    addEventListener('keydown', (e) => { tabbed = e.key === 'Tab'; }, true);
+    const free = () => { if (!tabbed && document.activeElement === frame) { frame.blur(); window.focus(); } };
+    const load = () => {
+      frame = Object.assign(document.createElement('iframe'), { title, allow: 'autoplay; encrypted-media; fullscreen; picture-in-picture', allowFullscreen: true, referrerPolicy: 'strict-origin-when-cross-origin' });
+      frame.src = `https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1&autoplay=${navigator.userActivation?.hasBeenActive ? 1 : 0}`;
+      box.append(frame);
+      watch = setInterval(free, 400);
+    };
+    return {
+      stop,
+      show(n) {
+        section.classList.toggle('filming', n === at);
+        if (n !== at) return stop();
+        if (frame || !(location.protocol.startsWith('http')) || !navigator.onLine || /[?&]receiver/.test(location.search)) return;
+        load();
+      },
+    };
+  }
+
+  /* Opens the website of a data-site link inside the slide. The button, Esc or any step closes it. */
+  let site = null;
+  function openSite(link, section) {
+    site?.close();
+    const box = Object.assign(document.createElement('div'), { className: 'film site', innerHTML: '<p>This website cannot open here. Check the internet connection.</p><button type="button">Back to the slide</button>' });
+    const frame = Object.assign(document.createElement('iframe'), { title: link.textContent, src: link.href });
+    // It works as usual but cannot open windows or replace the lecture.
+    frame.sandbox = 'allow-scripts allow-same-origin allow-forms';
+    // Some hosts, such as the preview on claude.ai, block other websites inside the page.
+    const blocked = (e) => { if (e.blockedURI.startsWith(new URL(link.href).origin)) { frame.remove(); box.firstChild.textContent = 'This copy of the course cannot show other websites.'; } };
+    // The website keeps the keyboard, for its own menus, until the mouse leaves it.
+    const free = () => { if (document.activeElement === frame) { frame.blur(); window.focus(); } };
+    document.addEventListener('securitypolicyviolation', blocked); addEventListener('pointermove', free);
+    site = { close() { document.removeEventListener('securitypolicyviolation', blocked); removeEventListener('pointermove', free); box.remove(); section.classList.remove('filming', 'browsing'); site = null; } };
+    box.lastChild.addEventListener('click', () => { site?.close(); link.focus({ preventScroll: true }); link.blur(); });
+    if (navigator.onLine) box.append(frame);
+    section.append(box); section.classList.add('filming', 'browsing');
+  }
+
+  /* A window over the picture area, for websites that forbid being shown inside a page. Any step closes it.
+     On a phone, or when the browser refuses, the link opens a new tab as usual. */
+  let over = null;
+  function openWindow(e) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || matchMedia('(pointer: coarse)').matches) return;
+    const r = document.querySelector('.slides').getBoundingClientRect(), edge = Math.max(0, (outerWidth - innerWidth) / 2);
+    const [w, h] = [r.width * .92, r.height * .8].map(Math.round);
+    const left = Math.round(screenX + edge + r.left + r.width * .04), top = Math.round(screenY + Math.max(0, outerHeight - innerHeight - edge) + r.top + r.height * .12);
+    over?.close();
+    over = window.open('', '_blank', `popup,width=${w},height=${h},left=${left},top=${top}`);
+    if (!over) return;
+    e.preventDefault(); over.location.href = e.currentTarget.href;
+  }
+
+  function scene(def) {
+    const section = document.createElement('section');
+    section.id = def.id;
+    if (def.tight) section.className = 'tight';
+    const title = document.createElement(def.big ? 'h1' : 'h2');
+    title.textContent = def.title;
+    const svg = document.createElementNS(NS, 'svg');
+    for (const [k, v] of Object.entries({ width: 1280, height: 720, viewBox: '0 0 1280 720', 'aria-hidden': 'true' })) svg.setAttribute(k, v);
+    const say = Object.assign(document.createElement('p'), { className: 'say' });
+    say.setAttribute('aria-live', 'polite');
+    const notes = Object.assign(document.createElement('aside'), { className: 'notes', textContent: def.notes });
+    section.append(title, svg, say, notes);
+
+    const acts = [], pens = [], fns = [];
+    let raf = 0, loop = 0, tick = null;
+    const s = {
+      svg, section, step: 0, say,
+      /* A picture. keys = { step: { x, y, k: scale, r: rotation, o: opacity } }. Values carry on until changed. */
+      g(markup, keys = { 0: {} }, { c = '', d = 0, into = svg } = {}) {
+        const e = document.createElementNS(NS, 'g');
+        e.setAttribute('class', 'act ' + c);
+        e.innerHTML = markup;
+        into.append(e);
+        acts.push({ e, d, keys: Object.entries(keys).map(([k, v]) => [+k, v]).sort((p, q) => p[0] - q[0]) });
+        return e;
+      },
+      /* Text shown from one step until another. */
+      t: (str, x, y, c = '', from = 0, to = 99) => s.g(`<text class="${c}">${str}</text>`, { [from]: { x, y }, [to]: { o: 0 } }),
+      /* A line that draws itself at a step. */
+      pen(d, from = 0, c = '', to = 99) {
+        const e = document.createElementNS(NS, 'path');
+        e.setAttribute('d', d); e.setAttribute('pathLength', 1); e.setAttribute('class', 'pen ' + c);
+        svg.append(e); pens.push({ e, from, to });
+        return e;
+      },
+      html(markup) { const t = document.createElement('div'); t.innerHTML = markup; const e = t.firstElementChild; section.append(e); return e; },
+      on(fn) { fns.push(fn); },
+      /* Runs fn(0..1) over ms. */
+      tween(ms, fn, instant) {
+        cancelAnimationFrame(raf);
+        if (instant || still.matches || document.hidden) return fn(1);
+        const t0 = performance.now();
+        const go = (now) => { const t = Math.min(1, Math.max(0, (now - t0) / ms)); fn(t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2); if (t < 1) raf = requestAnimationFrame(go); };
+        raf = requestAnimationFrame(go);
+      },
+      /* Runs fn(seconds) while the slide is on screen. */
+      loop(fn) { tick = fn; },
+      point(e) { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return [p.x, p.y]; },
+      drag(e, move) {
+        let on = false;
+        e.classList.add('grab'); e.dataset.preventSwipe = '';
+        e.addEventListener('pointerdown', (v) => { on = true; e.setPointerCapture(v.pointerId); v.preventDefault(); move(...s.point(v)); });
+        e.addEventListener('pointermove', (v) => { if (on) move(...s.point(v)); });
+        for (const t of ['pointerup', 'pointercancel']) e.addEventListener(t, () => { on = false; });
+      },
+    };
+    def.draw(s);
+    for (const e of section.querySelectorAll('input')) e.dataset.preventSwipe = '';
+    for (const a of section.querySelectorAll('a[data-site]')) a.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); openSite(a, section); });
+    for (const a of section.querySelectorAll('a[data-window]')) a.addEventListener('click', openWindow);
+    const count = def.steps || 1, video = def.film && film(def.film, count - 1, section);
+    for (let i = 1; i < count; i++) section.append(Object.assign(document.createElement('i'), { className: 'fragment', hidden: true }));
+
+    return {
+      section,
+      show(n, instant) {
+        s.step = n; site?.close(); over?.close(); over = null;
+        section.classList.toggle('snap', !!instant);
+        const text = (def.say || []).slice(0, n + 1).filter((v) => v !== undefined).pop();
+        if (text !== undefined) say.textContent = text;
+        for (const { e, keys, d } of acts) {
+          let p = { x: 0, y: 0, k: 1, r: 0, o: 1, ...keys[0][1] };
+          if (keys[0][0] > n) p = { ...p, o: 0, k: p.k * .85 };
+          else for (const [at, v] of keys) if (at <= n) p = { ...p, ...v };
+          e.style.transitionDelay = d + 'ms';
+          e.style.transform = `translate(${p.x}px,${p.y}px) rotate(${p.r}deg) scale(${p.k})`;
+          e.style.opacity = p.o;
+          e.style.pointerEvents = p.o ? '' : 'none';
+        }
+        for (const { e, from, to } of pens) e.classList.toggle('on', n >= from && n < to);
+        for (const f of fns) f(n, instant);
+        video?.show(n);
+        if (instant) { section.getBoundingClientRect(); section.classList.remove('snap'); }
+      },
+      enter() {
+        if (!tick) return;
+        const t0 = performance.now();
+        const go = (now) => { tick(Math.max(0, now - t0) / 1000); if (!still.matches) loop = requestAnimationFrame(go); };
+        cancelAnimationFrame(loop); loop = requestAnimationFrame(go);
+      },
+      leave() { video?.stop(); cancelAnimationFrame(loop); cancelAnimationFrame(raf); },
+    };
+  }
+
+  /* The hidden list of slides. Opens with the corner button or M, closes with Esc or a click outside. */
+  function slideMenu(scenes, flip) {
+    const box = document.createElement('dialog'), open = document.createElement('button');
+    box.className = 'menu'; box.setAttribute('aria-label', 'Slides');
+    box.innerHTML = `<p class="top"><a href="../../index.html">All lectures</a><button type="button" data-flip>Light or dark</button><button type="button" data-close>Close</button></p><ol>${scenes.map((d, i) => `${d.part ? `<li class="part">${d.part}</li>` : ''}<li><a href="#/${d.id}" data-i="${i}"><span>${i + 1}</span>${d.title}</a></li>`).join('')}</ol>`;
+    Object.assign(open, { className: 'open', type: 'button' }); open.setAttribute('aria-label', 'Show all slides');
+    document.body.append(open, box);
+    const links = [...box.querySelectorAll('[data-i]')];
+    const show = () => {
+      const now = Reveal.getIndices().h;
+      links.forEach((a, i) => (i === now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      box.showModal(); links[now].focus({ preventScroll: true }); links[now].scrollIntoView({ block: 'center' });
+    };
+    open.addEventListener('click', show);
+    box.addEventListener('close', () => document.activeElement?.blur());
+    box.addEventListener('click', (e) => {
+      const a = e.target.closest('[data-i]');
+      if (e.target === box || e.target.closest('[data-close]')) box.close();
+      else if (e.target.closest('[data-flip]')) flip();
+      else if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); box.close(); Reveal.slide(+a.dataset.i, 0, -1); }
+    });
+    // The corner buttons show only while the mouse moves.
+    let hide = 0;
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      document.documentElement.classList.add('awake'); clearTimeout(hide);
+      hide = setTimeout(() => document.documentElement.classList.remove('awake'), 1800);
+    });
+    return {
+      /* Returns true when the menu used the key. */
+      keys(e) {
+        const plain = !e.ctrlKey && !e.metaKey && !e.altKey, key = e.key.toLowerCase(), m = plain && key === 'm';
+        if (!box.open) { if (m) { e.preventDefault(); show(); } return m; }
+        if (e.key === 'PageDown' || e.key === 'PageUp') { box.close(); return false; }
+        e.stopImmediatePropagation();
+        if (m) box.close();
+        else if (plain && key === 't') flip();
+        else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
+          e.preventDefault();
+          const i = links.indexOf(document.activeElement), to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: links.length - 1 }[e.key];
+          links[Math.max(0, Math.min(links.length - 1, to))].focus();
+        }
+        return true;
+      },
+    };
+  }
+
+  /* On a touch screen, a tap moves on and a tap on the left quarter goes back. reveal.js handles swipes. */
+  function touch() {
+    let finger = false, from = [0, 0];
+    if (matchMedia('(pointer: coarse)').matches) {
+      const tip = Object.assign(document.createElement('p'), { className: 'tip', textContent: innerWidth < innerHeight ? 'Tap or swipe to move. Turn the phone for a bigger picture.' : 'Tap or swipe to move' });
+      document.body.append(tip); setTimeout(() => tip.remove(), 4000);
+    }
+    addEventListener('pointerdown', (e) => { finger = e.pointerType === 'touch'; from = [e.clientX, e.clientY]; }, true);
+    document.querySelector('.reveal').addEventListener('click', (e) => {
+      if (!finger || e.target.closest('a, button, input, label, [data-prevent-swipe]') || Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 12) return;
+      e.clientX < innerWidth / 4 ? Reveal.prev() : Reveal.next();
+    });
+  }
+
+  function start(scenes) {
+    const root = document.documentElement, slides = document.querySelector('.slides');
+    const made = new Map(scenes.map((d) => { const m = scene(d); slides.append(m.section); return [m.section, m]; }));
+    const theme = (t) => { root.dataset.mode = t; try { localStorage.setItem('ml-mode', t); } catch {} };
+    const flip = () => theme(root.dataset.mode === 'dark' ? 'light' : 'dark');
+
+    // Clicker keys always move the deck, even right after someone used a demo.
+    addEventListener('keydown', (e) => {
+      if (menu.keys(e)) return;
+      if (site && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); return site.close(); }
+      if (e.key === 'PageDown' || e.key === 'PageUp') { e.preventDefault(); e.stopImmediatePropagation(); e.key === 'PageDown' ? Reveal.next() : Reveal.prev(); }
+      else if (e.key.toLowerCase() === 't' && !e.ctrlKey && !e.metaKey && !e.altKey) flip();
+      else if ((e.key === ' ' || e.key === 'Enter') && e.target.closest?.('button, a')) e.stopPropagation();
+    }, true);
+    // After a mouse click, give the keyboard back to the clicker.
+    document.addEventListener('click', (e) => { if (e.detail) e.target.closest('button')?.blur(); });
+    document.querySelector('.theme').addEventListener('click', flip);
+    const menu = slideMenu(scenes, flip);
+    touch();
+
+    // A phone held upright gets a tall frame: title, picture and caption under each other.
+    const frame = () => {
+      const w = innerWidth, h = innerHeight, tall = w / h < .8;
+      const height = Math.max(1080, Math.round(640 * h / w));
+      root.classList.toggle('tall', tall); root.style.setProperty('--spare', height - 1080 + 'px');
+      return tall ? { width: 640, height } : { width: 1280, height: 720 };
+    };
+    let size = frame();
+    addEventListener('resize', () => { const f = frame(); if (f.width !== size.width || f.height !== size.height) Reveal.configure(size = f); });
+
+    let now = null;
+    const sync = (instant) => {
+      const m = made.get(Reveal.getCurrentSlide());
+      if (!m) return;
+      m.show(m.section.querySelectorAll('.fragment.visible').length, instant);
+      if (m !== now) { now?.leave(); now = m; m.enter(); }
+    };
+    for (const m of made.values()) m.show(0, true);
+    Reveal.on('ready', () => sync(true));
+    Reveal.on('slidechanged', () => sync(true));
+    Reveal.on('fragmentshown', () => sync());
+    Reveal.on('fragmenthidden', () => sync());
+    Reveal.initialize({ ...size, scrollActivationWidth: null, margin: 0, center: false, hash: true, controls: false, progress: false, transition: 'fade', transitionSpeed: 'fast', plugins: [RevealNotes] });
+  }
+
+  // Repeatable randomness, so every viewing shows the same data.
+  const random = (seed) => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const normal = (r) => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
+
+  window.Deck = { start, random, normal };
+})();

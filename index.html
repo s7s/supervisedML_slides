@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Supervised Machine Learning</title>
+<meta name="description" content="An interactive course on supervised machine learning, in ten lectures.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="shared/theme.js"></script>
+<link rel="stylesheet" href="shared/deck.css">
+<style>
+body { overflow: auto; font: 500 20px/1.45 var(--body); }
+main { max-width: 1000px; margin: 0 auto; padding: 72px 24px 96px; }
+h1 { margin: 0 0 12px; font-size: clamp(40px, 7vw, 72px); line-height: 1; letter-spacing: -.035em; }
+main > p { margin: 0 0 48px; max-width: 60ch; }
+ol { margin: 0; padding: 0; list-style: none; }
+.decks > li { padding: 18px 0; border-top: 1px solid var(--line); }
+.decks h2 { margin: 0; font-size: 28px; line-height: 1.2; letter-spacing: -.02em; }
+.soon { color: var(--dim); }
+a { color: var(--a); text-underline-offset: 4px; }
+a:focus-visible { outline: 3px solid var(--a); outline-offset: 3px; }
+.slides { columns: 2 340px; column-gap: 40px; margin: 16px 0 8px; counter-reset: n; }
+.slides li { padding: 4px 0; break-inside: avoid; }
+.theme { opacity: 1; }
+</style>
+</head>
+<body>
+<main>
+<h1>Supervised Machine Learning</h1>
+<p>Ten interactive lectures. See each idea work first, then learn the maths behind it. Move with the arrow keys, the space bar or a clicker, or tap and swipe on a phone. Press M for the slide menu, T for light or dark, and S for speaker notes.</p>
+<ol class="decks"></ol>
+</main>
+<button class="theme" type="button" aria-label="Switch light or dark mode"></button>
+<script src="shared/pictures.js"></script>
+<script src="shared/deck.js"></script>
+<script src="shared/emails.js"></script>
+<script src="decks/01-introduction/part-1.js"></script>
+<script src="decks/01-introduction/part-2.js"></script>
+<script src="decks/01-introduction/part-3.js"></script>
+<script src="decks/01-introduction/part-4.js"></script>
+<script>
+// The slide list comes from the deck itself, so it is always up to date.
+const decks = [['Introduction', 'decks/01-introduction/', SCENES], ...['Linear Regression', 'Polynomial Regression', 'Perceptron and Logistic Regression', 'Support Vector Machine', 'Classification Performance', 'Decision Trees', 'K-Nearest Neighbors', 'Ensemble Learning', 'ML in Practice'].map((t) => [t])];
+document.querySelector('.decks').innerHTML = decks.map(([t, u, s], i) => u
+  ? `<li><h2><a href="${u}index.html">${i + 1}. ${t}</a></h2><ol class="slides">${s.map((d) => `<li><a href="${u}index.html#/${d.id}">${d.title}</a></li>`).join('')}</ol></li>`
+  : `<li class="soon"><h2>${i + 1}. ${t}</h2>In preparation</li>`).join('');
+const root = document.documentElement, flip = () => { root.dataset.mode = root.dataset.mode === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('ml-mode', root.dataset.mode); } catch {} };
+document.querySelector('.theme').addEventListener('click', flip);
+addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 't' && !e.ctrlKey && !e.metaKey && !e.altKey) flip(); });
+</script>
+</body>
+</html>

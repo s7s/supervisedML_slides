@@ -1,0 +1,287 @@
+/* The types of learning. */
+(() => {
+  const S = window.SCENES;
+  const arrow = (x1, y, x2) => `M${x1},${y}H${x2}m-14,-10l14,10l-14,10`;
+  const MARK = ['M-11,0a11,11 0 1 0 22,0a11,11 0 1 0 -22,0Z', 'M-10,-10H10V10H-10Z', 'M0,-13L12,10H-12Z', 'M0,-14L14,0L0,14L-14,0Z'];
+  const HUE = ['solid-a', 'solid-b', 'solid-c', 'ink'];
+  const blob = (r, x, y, sx, sy = sx) => ({ x: x + Deck.normal(r) * sx, y: y + Deck.normal(r) * sy });
+  const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+
+  S.push({
+    part: 'Types of learning', id: 'types-of-learning', title: 'Different problems need different ways to learn', steps: 4,
+    say: ['Would you learn all four of these in the same way?', 'Supervised learning: learn from examples that come with the answer. This is our course.', 'Unsupervised learning: no answers, so look for structure in the data.', 'Reinforcement learning: act, collect rewards, and improve.'],
+    notes: 'Think about how you would learn each one: the price of a house, whether an email is spam, which films people may like, and how to play chess. You would learn them in different ways, so the machine needs different ways too. The three types are supervised, unsupervised and reinforcement learning. We study only the first in this course, and we look at the other two quickly so you know where our limits are. Real recommendation systems often mix these types.',
+    draw(s) {
+      const X = [235, 640, 1045];
+      const jobs = [['Price a house', 160, 0, 475], ['Catch spam', 480, 0, 515], ['Group similar films', 800, 1, 475], ['Play chess', 1120, 2, 475]];
+      jobs.forEach(([t, x, g, y], i) => s.g(`<text class="m bold">${t}</text>`, { 0: { x, y: 480 }, [g + 1]: { x: X[g], y } }, { d: i * 50 }));
+      [Pic.house('a'), Pic.mail(40, 28, 'b'), '<rect class="s c" x="-42" y="-30" width="84" height="60"/><path class="ink" d="M-10,-14L16,0L-10,14Z"/>', '<path class="s" d="M-26,40H26L16,18Q8,0 14,-10A16,16 0 1 0 -14,-10Q-8,0 -16,18Z"/>'].forEach((p, i) => s.g(p, { 0: { x: jobs[i][1], y: 350, k: 1.8 }, 1: { x: jobs[i][1], y: 350, k: 1.2, o: 0 } }));
+      ['Supervised', 'Unsupervised', 'Reinforcement'].forEach((t, i) => s.t(t, X[i], 170, 'lg m', i + 1));
+      s.g(Pic.cat + '<text class="m bold" y="72">cat</text>', { 1: { x: 165, y: 300, k: 1.15 } }); s.g(Pic.dog + '<text class="m bold" y="72">dog</text>', { 1: { x: 305, y: 300, k: 1.15 } });
+      const r = Deck.random(11);
+      [[560, 270], [715, 280], [640, 370]].forEach(([x, y]) => { for (let i = 0; i < 7; i++) s.g('<circle class="none" r="9"/>', { 2: blob(r, x, y, 20) }); s.g('<circle class="s n dash" r="56"/>', { 2: { x, y } }, { d: 400 }); });
+      s.g(Pic.robot, { 3: { x: 960, y: 335, k: 1.2 } }); s.g(Pic.chest, { 3: { x: 1140, y: 340, k: 1.1 } }); s.pen('M1000,275Q1055,225 1115,275m-3,-18l3,18l-19,-3', 3);
+      s.pen('M90,540H380', 1, 'sa'); s.t('this course', 235, 572, 'sm m ta bold', 1);
+    },
+  });
+
+  S.push({
+    id: 'supervised-learning', title: 'Supervised learning uses labelled examples', steps: 4,
+    say: ['Remember: examples come in pairs, a picture and its label.', 'Formulate: find what separates one label from the other.', 'Predict: give a label to an animal it has never seen.', 'If the label is a category, it is classification. If it is a number, it is regression.'],
+    notes: 'The data must come in pairs: the features and the label. The model looks at all the pictures and picks up rules: dogs have certain details, cats have others. Then a new animal arrives, and from its shape the model says dog. Labels are of two kinds, so supervised learning has two kinds. Ask for examples around us: Face ID, or a camera separating the person from the background, are classification.',
+    draw(s) {
+      const pairs = [['cat', 130, 210], ['dog', 300, 210], ['dog', 130, 370], ['cat', 300, 370], ['cat', 130, 530], ['dog', 300, 530]];
+      const to = [[655, 195], [805, 320], [705, 440], [530, 310], [440, 440], [605, 550]];
+      pairs.forEach(([k, x, y], i) => s.g(`${Pic[k]}<text class="m bold" y="70">${k}</text>`, { 0: { x: x + 340, y: y - 10, k: 1.1 }, 1: { x: to[i][0], y: to[i][1] - 10, k: .95 }, 2: { x: to[i][0] - 290, k: .95 }, 3: { o: 0 } }, { d: i * 60 }));
+      s.pen('M480,560L800,190', 1, '', 2); s.pen('M190,560L510,190', 2, '', 3);
+      s.g(Pic.dog, { 2: { x: 830, y: 330, k: 2.1 }, 3: { o: 0 } }); s.pen(arrow(962, 340, 1030), 2, '', 3); s.t('dog', 1135, 365, 'xl m ta', 2, 3); s.t('new', 830, 450, 'm dim', 2, 3);
+      s.t('Classification', 330, 190, 'lg m', 3); s.t('Regression', 950, 190, 'lg m', 3);
+      s.t('Which category?', 330, 235, 'm dim', 3); s.t('How much?', 950, 235, 'm dim', 3);
+      const r = Deck.random(21);
+      for (let i = 0; i < 9; i++) { s.g('<circle class="solid-a" r="11"/>', { 3: blob(r, 235, 440, 34) }); s.g('<rect class="solid-b" x="-10" y="-10" width="20" height="20"/>', { 3: blob(r, 430, 350, 32) }); s.g('<circle class="solid-c" r="11"/>', { 3: { x: 770 + i * 44, y: 480 - i * 21 + Deck.normal(r) * 15 } }); }
+      s.pen('M240,300L430,500', 3); s.pen('M740,495L1160,295', 3);
+      s.t('spam or ham, Face ID', 330, 570, 'm', 3); s.t('house price, animal weight', 950, 570, 'm', 3);
+    },
+  });
+
+  S.push({
+    tight: true, id: 'steering', title: 'One road, two kinds of answer', steps: 4,
+    film: { id: 'xXKP2CojTKk', title: 'Learning end-to-end driving: predicting steering wheel angles' },
+    say: ['A camera records the road while a person drives. The label is the steering angle.', 'Regression: the model gives an exact angle. Drag the slider to bend the road.', 'Classification: the same road, but one of five answers. Coarser, and sometimes enough.', 'A real one: the model sees the road and predicts the steering angle.'],
+    notes: 'In this project they put a camera in a car and a person drove. They recorded the picture of the road and the steering angle together, and trained a model on them. Then a motor on the steering wheel followed the model, like a small self-driving car. Is it classification or regression? Both are possible. Regression is better here, but you could divide the angle into hard left, left, straight, right and hard right. It depends on the performance your project needs. The last step plays a real example. Press again to move on.',
+    draw(s) {
+      const road = s.g('', { 0: {} });
+      const wheel = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      wheel.innerHTML = Pic.wheel; s.g('', { 0: { x: 950, y: 270 } }).append(wheel);
+      const num = s.g('<text class="xl m"></text>', { 1: { x: 950, y: 455 }, 2: { x: 950, y: 440, k: .55 } }).firstElementChild;
+      const names = ['hard left', 'left', 'straight', 'right', 'hard right'].map((t, i) => s.g(`<text class="m bold">${t}</text>`, { 2: { x: [720, 840, 945, 1055, 1180][i], y: 530 } }));
+      const pin = s.g('<path class="solid-a" d="M0,0L12,18H-12Z"/>', { 2: {} });
+      const ctl = s.html('<p class="ctl" style="left:110px;top:560px;align-items:center"><label>Bend the road <input type="range" min="-60" max="60" value="24" style="width:270px;vertical-align:middle;accent-color:var(--a)"></label></p>');
+      const input = ctl.querySelector('input');
+      const show = () => {
+        const a = +input.value, v = 340 + a * 4, cls = a < -36 ? 0 : a < -12 ? 1 : a <= 12 ? 2 : a <= 36 ? 3 : 4;
+        const q = (x, e) => `${x},530Q${x + (340 - x) * .55},360 ${v + e},230`;
+        road.innerHTML = `<path class="s n sl" d="M60,230H620"/><path class="s" style="fill:var(--line);opacity:.45;stroke:none" d="M${q(130, -9)}H${v + 9}Q${550 + (340 - 550) * .55},360 550,530Z"/><path class="s n" d="M${q(130, -9)}M${q(550, 9)}"/><path class="s n" style="stroke-dasharray:16 18" d="M340,530Q340,360 ${v},230"/><text class="m dim" x="340" y="190">what the camera sees</text>`;
+        wheel.setAttribute('transform', `rotate(${a})`);
+        num.textContent = `${a > 0 ? '+' : a < 0 ? '−' : ''}${Math.abs(a)}°`;
+        names.forEach((e, i) => { e.firstElementChild.style.fill = i === cls ? 'var(--a)' : 'var(--dim)'; });
+        pin.innerHTML = `<path class="solid-a" d="M0,0L12,18H-12Z" transform="translate(${[720, 840, 945, 1055, 1180][cls]},545)"/>`;
+      };
+      input.addEventListener('input', show); input.addEventListener('change', () => { if (!input.matches(':focus-visible')) input.blur(); });
+      s.on((n) => { input.value = [-14, 24, 45, 45][n]; show(); });
+    },
+  });
+
+  S.push({
+    id: 'clustering', title: 'Clustering finds groups without labels', steps: 3,
+    say: ['Emails with no labels, placed by size and number of recipients. Do you see groups?', 'Each centre collects the nearest emails, then moves to their middle, until nothing changes.', 'It gives as many groups as you ask for. Choosing the number is our job.'],
+    notes: 'Now the model gets features without labels. It says these look alike and those look alike, but it does not know what they are. If I plot my emails and they fall into groups, I can call each one a cluster. Ask for other examples: ads are a good one. If you start watching certain ads, you get more from the same group. Use the buttons to ask for two, three or four groups. The points are invented.',
+    draw(s) {
+      const r = Deck.random(7), pts = [[330, 480], [600, 250], [930, 420]].flatMap(([x, y]) => Array.from({ length: 16 }, () => blob(r, x, y, 62, 42)));
+      s.g('<path class="s n sl" d="M110,130V580H1190"/>'); s.t('Size', 1190, 612, 'sm e dim'); s.t('Recipients', 126, 146, 'sm dim');
+      const dots = pts.map((p) => s.g(`<path class="none" d="${MARK[0]}"/>`, { 0: p }).firstElementChild);
+      const mids = [0, 1, 2, 3].map((i) => { const e = s.g(`<path class="s n" style="stroke-width:7" d="M-18,-18L18,18M18,-18L-18,18"/>`); return e; });
+      const ctl = s.html('<p class="ctl" style="right:70px;top:116px">Groups: <button type="button">2</button><button type="button">3</button><button type="button">4</button></p>'), bs = [...ctl.querySelectorAll('button')];
+      let timer = 0;
+      const paint = (c, own) => {
+        own.forEach((k, i) => { dots[i].setAttribute('d', MARK[k < 0 ? 0 : k]); dots[i].setAttribute('class', k < 0 ? 'none' : HUE[k]); });
+        mids.forEach((e, i) => { e.style.opacity = c[i] ? 1 : 0; if (c[i]) e.style.transform = `translate(${c[i].x}px,${c[i].y}px)`; });
+      };
+      const run = (k, instant) => {
+        clearTimeout(timer);
+        bs.forEach((b) => b.setAttribute('aria-pressed', +b.textContent === k));
+        let c = [[500, 520], [640, 470], [760, 520], [560, 170]].slice(0, k).map(([x, y]) => ({ x, y })), own = pts.map(() => -1);
+        if (!k) return paint([], own);
+        const step = () => {
+          const next = pts.map((p) => c.reduce((b, q, i) => (dist(p, q) < dist(p, c[b]) ? i : b), 0)), done = next.every((v, i) => v === own[i]);
+          own = next; paint(c, own);
+          if (done) return true;
+          c = c.map((q, i) => { const m = pts.filter((_, j) => own[j] === i); return m.length ? { x: m.reduce((t, p) => t + p.x, 0) / m.length, y: m.reduce((t, p) => t + p.y, 0) / m.length } : q; });
+        };
+        if (instant) { while (!step()); return; }
+        paint(c, own);
+        const tick = () => { if (!step()) timer = setTimeout(() => { paint(c, own); timer = setTimeout(tick, 650); }, 500); };
+        timer = setTimeout(tick, 700);
+      };
+      bs.forEach((b) => b.addEventListener('click', () => run(+b.textContent)));
+      s.on((n, instant) => run([0, 3, 4][n], instant));
+    },
+  });
+
+  S.push({
+    id: 'anomaly-detection', title: 'Spot what does not look like the rest', steps: 4,
+    say: ['A camera in a car records only normal rides. The model learns what normal looks like.', 'A new moment close to what it has seen: no alert.', 'Something it has never seen: alert. Drag the point to try. This is novelty detection.', 'Anomaly detection is close, but here the training data may already hide a few odd cases.'],
+    notes: 'Suppose we want to notice violence inside a car. We put a camera there and record normal rides, the ordinary things that happen. When the new events look like the old ones, the model stays quiet. When it sees something strange, it raises an alert, and a security person looks at the screen. We never told it what violence is. Learning from clean data is called novelty detection. In anomaly detection, the training data may already contain some outliers.',
+    draw(s) {
+      const r = Deck.random(15), R = 50, pts = Array.from({ length: 42 }, () => blob(r, 440, 370, 125, 78)).filter((p) => p.y > 150 && p.y < 560 && p.x > 215);
+      s.g('<path class="s n sl" d="M90,130V590H1190"/>'); s.t('Noise in the car', 104, 146, 'sm dim'); s.t('Movement', 1190, 622, 'sm e dim');
+      s.g(pts.map((p) => `<circle class="fa" cx="${p.x}" cy="${p.y}" r="${R}"/>`).join(''), { 0: {}, 3: { o: 0 } });
+      pts.forEach((p) => s.g('<circle class="solid-a" r="9"/>', { 0: p }));
+      [[880, 230], [960, 500], [190, 190]].forEach(([x, y]) => s.g('<circle class="solid-a" r="9"/><circle class="s n sb" r="28"/>', { 3: { x, y } }, { d: 250 }));
+      s.t('already in the data', 920, 300, 'm tb', 3);
+      const me = s.g('<circle r="44" fill="transparent"/><path class="s" style="stroke-width:5" d="M0,-20L20,0L0,20L-20,0Z"/>', { 1: { x: 470, y: 340 }, 3: { o: 0 } });
+      const word = s.g('<text class="lg m"></text>', { 1: { x: 1000, y: 200 }, 3: { o: 0 } }).firstElementChild, body = me.children[1];
+      const put = (x, y, instant) => {
+        x = Math.max(110, Math.min(1190, x)); y = Math.max(140, Math.min(580, y));
+        const odd = Math.min(...pts.map((p) => dist(p, { x, y }))) > R;
+        me.style.transition = instant ? 'none' : ''; me.style.transform = `translate(${x}px,${y}px)`;
+        word.textContent = odd ? 'Alert: this is new' : 'Normal'; word.style.fill = odd ? 'var(--b)' : 'var(--a)';
+        body.style.fill = odd ? 'var(--b)' : 'var(--ground)';
+      };
+      s.drag(me, (x, y) => put(x, y, true));
+      s.on((n, instant) => put(...(n < 2 ? [470, 340] : [880, 420]), instant));
+    },
+  });
+
+  S.push({
+    tight: true, id: 'fewer-features', title: 'Describe the data with fewer features', steps: 5,
+    say: ['Five features describe a house.', 'Many of them say the same thing, so two can carry most of the story.', 'Fewer features also help us see. Here is data with three features.', 'Squeeze it to two, and we can draw it on a flat page.', 'Points that stay neighbours tell us something. Gaps between groups can mislead: these two were far apart in depth.'],
+    notes: 'This is dimensionality reduction. Size, bedrooms and bathrooms can become one general size; crime rate and distance to school can become neighbourhood quality. Usually the new features have no clear name. It helps with visualization: a neural network may give 1024 numbers for each picture, and nobody can draw 1024 axes, so we reduce them to two. If similar pictures land together, that is a good sign. But it is not proof, because these plots can distort the distances between groups.',
+    draw(s) {
+      [['Size', 0], ['Bedrooms', 0], ['Bathrooms', 0], ['Crime rate', 1], ['Distance to school', 1]].forEach(([t, g], i) => s.g(`<text class="lg m">${t}</text>`, { 0: { x: 330, y: 180 + i * 90 }, 1: { x: 800, y: g ? 495 : 270, k: .4, o: 0 } }, { d: i * 60 }));
+      s.pen('M470,270H690m-14,-10l14,10l-14,10', 1, 'sa', 2); s.pen('M530,490H690m-14,-10l14,10l-14,10', 1, 'sb', 2);
+      [['Size', 0], ['Bedrooms', 0], ['Bathrooms', 0], ['Crime rate', 1], ['Distance to school', 1]].forEach(([t, g], i) => s.t(t, 330, (g ? 470 + (i - 3) * 50 : 220 + i * 50), 'm dim', 1, 2));
+      s.t('General size', 920, 280, 'lg m ta', 1, 2); s.t('Neighbourhood', 920, 505, 'lg m tb', 1, 2);
+      const r = Deck.random(5), three = (c) => Deck.normal(r) * 26 + c, P = [];
+      [[-190, 60, 0], [120, -55, 210], [165, -20, -210]].forEach(([x, y, z], g) => { for (let i = 0; i < 26; i++) P.push({ g, x: three(x), y: three(y), z: three(z) }); });
+      const box = s.g('', { 2: { x: 640, y: 360 } }), NSV = 'http://www.w3.org/2000/svg';
+      const axes = box.appendChild(document.createElementNS(NSV, 'path')); axes.setAttribute('class', 's n sl');
+      const dots = P.map((p) => { const e = document.createElementNS(NSV, 'path'); e.setAttribute('d', MARK[p.g]); e.setAttribute('class', HUE[p.g]); e.style.transition = 'none'; box.append(e); return e; });
+      let flat = 0, turn = .7, last = 0;
+      const draw = () => {
+        const a = turn * (1 - flat), c = Math.cos(a), n = Math.sin(a), up = .38 * (1 - flat);
+        const to = (x, y, z) => { z *= 1 - flat; const u = x * c + z * n, w = -x * n + z * c; return [u * 1.35, y * 1.35 - w * up, w]; };
+        P.forEach((p, i) => { const [u, v, w] = to(p.x, p.y, p.z); dots[i].setAttribute('transform', `translate(${u.toFixed(1)},${v.toFixed(1)}) scale(${(1 + w / 900).toFixed(3)})`); });
+        const o = [-250, 150, -250], L = [[250, 150, -250], [-250, -90 - 60 * flat, -250], [-250, 150, 250]].map((q) => `M${to(...o).slice(0, 2)}L${to(...q).slice(0, 2)}`);
+        axes.setAttribute('d', L.join(''));
+      };
+      s.loop((t) => { if (flat < 1) turn += Math.min(.05, t - last) * .35; last = t; if (s.step >= 2) draw(); });
+      s.on((n, instant) => { const from = flat, to = n >= 3 ? 1 : 0; last = 0; s.tween(1400, (q) => { flat = from + (to - from) * q; draw(); }, instant || n < 2); });
+      s.g('<ellipse class="s n" rx="150" ry="112" style="stroke-dasharray:4 10"/>', { 4: { x: 832, y: 308 } });
+      s.t('far apart in 3D', 1010, 260, 'bold', 4);
+    },
+  });
+
+  S.push({
+    id: 'association-rules', title: 'Find what goes together', steps: 4,
+    say: ['Six customers, six shopping baskets.', 'Bread appears in five of them.', 'Four of those five also have cheese.', 'A rule: who buys bread often buys cheese. Put them side by side and sales can grow.'],
+    notes: 'This is association rule learning. If you like this, you will probably like that. A shop can use it to put products that sell together next to each other and increase sales. The baskets are invented, and the count is simple: of the five baskets with bread, four also have cheese.',
+    draw(s) {
+      const B = [['bread', 'cheese', 'tea'], ['bread', 'cheese'], ['milk', 'tea'], ['bread', 'milk'], ['bread', 'cheese', 'milk'], ['bread', 'cheese', 'eggs']];
+      B.forEach((items, i) => {
+        const x = 150 + i * 196;
+        s.g('<path class="s" d="M-78,-8H78L62,176H-62Z"/><path class="s n" d="M-46,-8Q-46,-72 0,-72Q46,-72 46,-8"/>', { 0: { x, y: 230 } }, { d: i * 50 });
+        items.forEach((t, j) => {
+          const e = s.t(t, x, 280 + j * 46, 'm bold', 0).firstElementChild;
+          s.on((n) => { const hit = (t === 'bread' && n >= 1) || (t === 'cheese' && items.includes('bread') && n >= 2); e.style.fill = hit ? `var(${t === 'bread' ? '--a' : '--b'})` : n >= 1 ? 'var(--dim)' : ''; e.style.opacity = hit || !n ? 1 : .6; });
+        });
+      });
+      s.t('bread: 5 of 6 baskets', 640, 500, 'lg m ta', 1, 2);
+      s.t('cheese too: 4 of those 5', 640, 500, 'lg m tb', 2, 3);
+      s.t('bread', 500, 510, 'xl e ta', 3); s.pen(arrow(545, 485, 720), 3); s.t('cheese', 760, 510, 'xl tb', 3); s.t('4 times out of 5', 632, 580, 'm', 3);
+    },
+  });
+
+  S.push({
+    id: 'generative-algorithms', title: 'Generate new data that looks real', steps: 4,
+    say: ['These points are real data.', 'The model learns where real points usually fall.', 'Then it creates new points in the same places. None of them existed before.', '“Generative” describes the output. Such models may learn with labels or without them.'],
+    notes: 'The last idea is to generate data that looks like the real data but does not exist. Some companies sell pictures of people who are not real, so you can use a face in an advertisement without needing the consent of a person or having legal problems. We list generative algorithms here with unsupervised learning, but some of them learn from labels. The word describes what comes out, not how it was supervised. Click the words Faces that do not exist to open the face generator in a window over the slide. Close the window to come back.',
+    draw(s) {
+      const make = (r) => { const t = Math.PI * (1.12 + r() * .76), k = 1 + Deck.normal(r) * .07; return { x: 640 + Math.cos(t) * 400 * k, y: 660 + Math.sin(t) * 420 * k }; };
+      s.pen('M268,505A400,420 0 0 1 1012,505', 1, 'sc'); s.svg.lastElementChild.setAttribute('style', 'stroke:var(--cf);stroke-width:110;stroke-linecap:round');
+      const r = Deck.random(2); for (let i = 0; i < 46; i++) s.g('<circle class="solid-a" r="10"/>', { 0: make(r), 2: { o: .35 } });
+      const layer = s.g('', { 2: {} }), q = Deck.random(77);
+      const more = (n) => { for (let i = 0; i < n; i++) { const p = make(q); layer.insertAdjacentHTML('beforeend', `<path class="s c" d="${MARK[3]}" transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) scale(1.1)"/>`); } while (layer.children.length > 160) layer.firstElementChild.remove(); };
+      more(24);
+      const ctl = s.html('<p class="ctl" style="right:60px;top:116px"><button type="button">Generate 10 more</button><a href="https://generated.photos/face-generator" target="_blank" rel="noopener" data-window>Faces that do not exist</a></p>');
+      ctl.querySelector('button').addEventListener('click', () => more(10));
+      s.on((n) => { ctl.style.visibility = n >= 2 ? '' : 'hidden'; });
+      s.g('<circle class="solid-a" r="10"/><text x="24" y="9">real</text>', { 0: { x: 560, y: 480 } }); s.g(`<path class="s c" d="${MARK[3]}"/><text x="24" y="9">generated</text>`, { 2: { x: 560, y: 530 } });
+    },
+  });
+
+  S.push({
+    id: 'partly-labelled-data', title: 'A few labels can go a long way', steps: 5,
+    say: ['Labelling everything is slow and expensive, so we label only a few points.', 'Train on those few, predict the rest, and keep only the predictions the model is confident about.', 'Those predictions become labels. Train again, and repeat.', 'Now every point has a label.', 'Confident is not the same as correct. The circled points are wrong, and their mistakes spread.'],
+    notes: 'This is semi-supervised learning, between supervised and unsupervised. One way is to cluster the data first and then name each cluster. Another way is self-training. Annotation costs time and money, so we annotate a small part, train a model, and try it on the rest. We keep the predictions with high confidence as labels, add them to the training data, and repeat. We cannot say high accuracy, because unlabelled data has no answers to check against.',
+    draw(s) {
+      const r = Deck.random(1), pts = [];
+      for (let i = 0; i < 34; i++) { pts.push({ ...blob(r, 400, 340, 105, 72), g: 0 }); pts.push({ ...blob(r, 780, 370, 135, 82), g: 1 }); }
+      pts.forEach((p) => { p.y = Math.max(140, Math.min(585, p.y)); });
+      // Real self-training with the nearest labelled point. "Confident" means that point is close.
+      const own = pts.map(() => -1), when = pts.map(() => 9);
+      for (const g of [0, 1]) for (const [x, y] of g ? [[850, 330], [740, 440]] : [[340, 310], [440, 390]]) { const i = pts.map((p, j) => [p.g === g && own[j] < 0 ? dist(p, { x, y }) : 1e9, j]).sort((a, b) => a[0] - b[0])[0][1]; own[i] = g; when[i] = 0; }
+      for (let round = 1; own.includes(-1); round++) {
+        const have = pts.map((p, i) => ({ p, g: own[i] })).filter((q) => q.g >= 0);
+        const near = pts.map((p, i) => own[i] < 0 && have.map((q) => [dist(p, q.p), q.g]).sort((a, b) => a[0] - b[0])[0]);
+        const left = near.filter(Boolean).map((n) => n[0]).sort((a, b) => a - b), cut = round >= 3 ? Math.max(62, left[0]) : left[Math.floor(left.length * .38)];
+        near.forEach((n, i) => { if (n && n[0] <= cut) { own[i] = n[1]; when[i] = Math.min(3, round); } });
+      }
+      s.wrong = pts.filter((p, i) => p.g !== own[i]).length;
+      pts.forEach((p, i) => {
+        const e = s.g(`<path class="none" d="${MARK[0]}"/>`, { 0: { x: p.x, y: p.y } }, { d: 0 }).firstElementChild;
+        s.on((n) => { const k = n >= when[i] ? own[i] : -1; e.setAttribute('class', k < 0 ? 'none' : HUE[k]); e.setAttribute('d', MARK[k < 0 ? 0 : k]); });
+        if (!when[i]) s.g('<circle class="s n" r="22"/>', { 0: { x: p.x, y: p.y }, 4: { o: 0 } });
+        if (p.g !== own[i]) s.g('<circle class="s n" r="21"/>', { 4: { x: p.x, y: p.y } });
+      });
+      s.section.dataset.wrong = s.wrong;
+      s.t('labelled by hand', 1210, 150, 'm e', 0, 4); s.g('<circle class="s n" r="16"/>', { 0: { x: 965, y: 141 }, 4: { o: 0 } });
+    },
+  });
+
+  S.push({
+    tight: true, id: 'reinforcement-learning', title: 'Learn by trying, with rewards', steps: 4,
+    say: ['The robot must reach the treasure without hitting a mountain or the dragon.', 'At first it moves at random and makes mistakes.', 'Good moves earn rewards and bad moves cost points. After 30 tries it is still learning.', 'After 1,000 tries it has found a good path. Nobody showed it the way.'],
+    notes: 'We use this mostly with robots and games. I want the robot to get there without hitting the mountain or the dragon. I let it move freely, at random. When it moves well I give it a reward, and when it moves badly I give it a punishment. In the end both become simple numbers. At first it bumps into things, but with rewards and punishments it learns which path is good. The learning here is real and runs in the browser, so you can press the buttons.',
+    draw(s) {
+      const MAP = ['....m...G', '..m.m.D..', '..m......', '....m.D..', 'S.m......'], W = 9, H = 5, K = 86, X = (c) => 100 + c * K, Y = (r) => 180 + r * K;
+      s.g(`<path class="s n sl" style="stroke-width:1.5" d="${Array.from({ length: H + 1 }, (_, i) => `M${X(0) - K / 2},${Y(i) - K / 2}H${X(W) - K / 2}`).join('')}${Array.from({ length: W + 1 }, (_, i) => `M${X(i) - K / 2},${Y(0) - K / 2}V${Y(H) - K / 2}`).join('')}"/>`);
+      MAP.forEach((row, r) => [...row].forEach((c, i) => { if ('mDG'.includes(c)) s.g({ m: Pic.mountain, D: Pic.dragon, G: Pic.chest }[c], { 0: { x: X(i), y: Y(r), k: .85 } }); }));
+      const trail = s.g('<path class="s n sa" style="stroke-width:6;opacity:.7" d=""/>').firstElementChild;
+      const bot = s.g(Pic.robot, { 0: { x: X(0), y: Y(4) + 6, k: .72 } });
+      s.t('Each try', 920, 180, 'bold'); [['treasure', '+20', 'ta'], ['dragon', '−20', 'tb'], ['mountain', '−5', 'tb'], ['each move', '−1', '']].forEach(([t, v, c], i) => { s.t(t, 920, 225 + i * 42); s.t(v, 1190, 225 + i * 42, 'e bold ' + c); });
+      const tries = s.g('<text class="lg"></text>', { 1: { x: 920, y: 445 } }).firstElementChild, score = s.g('<text></text>', { 1: { x: 920, y: 490 } }).firstElementChild;
+      const D = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+      const move = (c, r, a) => { const x = c + D[a][0], y = r + D[a][1]; if (x < 0 || y < 0 || x >= W || y >= H) return [c, r, -1, 0]; const t = MAP[y][x]; return t === 'm' ? [c, r, -6, 0] : [x, y, t === 'G' ? 19 : t === 'D' ? -21 : -1, 'GD'.includes(t)]; };
+      const train = (n, q, rnd) => { for (let e = 0; e < n; e++) { let c = 0, r = 4; for (let t = 0; t < 120; t++) { const o = q[r * W + c], a = rnd() < .25 ? Math.floor(rnd() * 4) : o.indexOf(Math.max(...o)), [x, y, g, end] = move(c, r, a); o[a] += .3 * (g + (end ? 0 : .97 * Math.max(...q[y * W + x])) - o[a]); c = x; r = y; if (end) break; } } };
+      const walk = (q, eps, rnd) => { let c = 0, r = 4, sum = 0; const p = [[c, r]]; for (let t = 0; t < 45; t++) { const o = q[r * W + c], [x, y, g, end] = move(c, r, rnd() < eps ? Math.floor(rnd() * 4) : o.indexOf(Math.max(...o))); sum += g; c = x; r = y; p.push([c, r]); if (end) break; } return { p, sum }; };
+      const fresh = () => Array.from({ length: W * H }, () => [0, 0, 0, 0]);
+      let q = fresh(), rnd = Deck.random(6), done = 0, timer = 0;
+      const play = (eps, instant) => {
+        clearInterval(timer);
+        const { p, sum } = walk(q, eps, rnd), last = p[p.length - 1], end = MAP[last[1]][last[0]];
+        const at = (i) => { bot.style.transition = instant ? 'none' : 'transform .11s linear'; bot.style.transform = `translate(${X(p[i][0])}px,${Y(p[i][1]) + 6}px) scale(.72)`; trail.setAttribute('d', 'M' + p.slice(0, i + 1).map(([c, r]) => `${X(c)},${Y(r)}`).join('L')); };
+        tries.textContent = done ? `After ${done.toLocaleString('en')} tries` : 'First try';
+        const finish = () => { score.textContent = `${end === 'G' ? 'Reached the treasure' : end === 'D' ? 'Met the dragon' : 'Got lost'}: ${sum < 0 ? '−' : '+'}${Math.abs(sum)}`; };
+        if (instant) { at(p.length - 1); return finish(); }
+        score.textContent = ''; let i = 0; at(0);
+        timer = setInterval(() => { if (++i >= p.length) { clearInterval(timer); return finish(); } at(i); }, 120);
+      };
+      const ctl = s.html('<p class="ctl" style="left:920px;top:520px"><button type="button">100 more tries</button><button type="button">Forget</button></p>'), [go, reset] = ctl.querySelectorAll('button');
+      go.addEventListener('click', () => { train(100, q, rnd); done += 100; play(0); });
+      reset.addEventListener('click', () => { q = fresh(); done = 0; play(1); });
+      s.on((n, instant) => {
+        ctl.style.visibility = n ? '' : 'hidden'; q = fresh(); rnd = Deck.random(6); done = [0, 0, 30, 1000][n];
+        if (!n) { clearInterval(timer); trail.setAttribute('d', ''); return; }
+        train(done, q, rnd); play([1, 1, .15, 0][n], instant);
+      });
+    },
+  });
+
+  S.push({
+    tight: true, id: 'learning-a-game', title: 'It learns from its own attempts', steps: 4,
+    film: { id: 'y6x5z-H_zO4', title: 'Super Mario Bros played by a reinforcement learning neural network', ratio: 4 / 3 },
+    say: ['The car copied a human driver. This player has no teacher, so its first tries fail.', 'After many tries it finds its own way, sometimes with risks a person would not take.', 'It ignores the coins, because the reward was only to stay alive and move forward.', 'A real one: a program that learned to play Super Mario Bros by reinforcement learning.'],
+    notes: 'People hacked the game Super Mario and let the computer play it with reinforcement learning, first with random moves. Notice the difference from the car: the car model learned from a person, so it copies how that person drives. Here the program learns from its own experience, so it may do things you would not do, and it takes risks. It also does not collect the gold, because nobody put gold in the reward. The last step plays the video. It is 23 minutes long, so show a short part and press again to move on.',
+    draw(s) {
+      s.g('<path class="s fa" d="M-40,520H470V680H-40ZM610,520H860V680H610ZM980,520H1330V680H980Z" style="stroke:var(--a)"/><path class="s" d="M250,520v-60h64v60Z"/><path class="s" d="M690,520v-110h64v110Z"/>');
+      s.g('<path class="s n" d="M0,0V-190"/><path class="s b" d="M0,-190L76,-160L0,-130Z"/>', { 0: { x: 1170, y: 520 } });
+      [[800, 275], [890, 235], [980, 275]].forEach(([x, y]) => { s.g('<circle class="s" r="19"/><path class="s n" d="M0,-8V8"/>', { 0: { x, y } }); s.g('<circle class="s n sb" r="34"/>', { 2: { x, y } }); });
+      s.t('coins: no reward', 1250, 262, 'tb e', 2);
+      s.pen('M90,475H200Q280,330 350,475H440Q500,430 540,600', 0, 'sb', 1);
+      s.pen('M90,475H200Q280,330 350,475H430Q540,310 640,475L650,475Q720,240 790,475H830Q920,320 1010,475H1130', 1, 'sa');
+      s.g(Pic.robot, { 0: { x: 540, y: 585, k: .8, r: 70 }, 1: { x: 1110, y: 482, k: .85, r: 0 } });
+      s.say.style.cssText = 'top:112px;bottom:auto;right:620px';
+    },
+  });
+})();

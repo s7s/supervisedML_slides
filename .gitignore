@@ -1,0 +1,11 @@
+# Original course material. Never commit.
+/ppt slides/
+/video auto-generated captions/
+/videos/
+*.pptx
+*.ppt
+*.vtt
+*.srt
+*.mp4
+
+node_modules/
