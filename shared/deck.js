@@ -47,7 +47,7 @@
     };
   }
 
-  /* Opens the website of a data-site link inside the slide. The button, Esc or any step closes it. */
+  /* Opens the website of a data-site link inside the slide. The button or any step closes it. */
   let site = null;
   function openSite(link, section) {
     site?.close();
@@ -201,12 +201,10 @@
     document.body.append(open, box);
     let drawn = false;
     const links = [...box.querySelectorAll('[data-i]')];
-    // In full screen the browser keeps Esc for itself: close the menu too, and let the next press fill the screen again.
     document.addEventListener('fullscreenchange', () => {
-      if (!box.open) return;
+      if (!box.open || !document.fullscreenElement) return;
       const top = box.scrollTop, had = document.activeElement;
       box.close();
-      if (!document.fullscreenElement) { fill = true; return; }
       // Full screen started while the menu was opening, which puts the page above it. Bring the menu back on top.
       box.showModal(); box.scrollTop = top; setTimeout(() => had?.focus({ preventScroll: true }), 50);
     });
@@ -290,7 +288,8 @@
     // Clicker keys always move the deck, even right after someone used a demo.
     addEventListener('keydown', (e) => {
       if (menu.keys(e)) return;
-      if (site && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); return site.close(); }
+      // Esc is only for leaving full screen. Without this, reveal.js would show its overview of all slides.
+      if (e.key === 'Escape' && !document.querySelector('.r-overlay')) return e.stopImmediatePropagation();
       if (e.key === 'PageDown' || e.key === 'PageUp') { e.preventDefault(); e.stopImmediatePropagation(); e.key === 'PageDown' ? Reveal.next() : Reveal.prev(); }
       else if (e.key.toLowerCase() === 't' && !e.ctrlKey && !e.metaKey && !e.altKey) flip();
       else if ((e.key === ' ' || e.key === 'Enter') && e.target.closest?.('button, a')) e.stopPropagation();
