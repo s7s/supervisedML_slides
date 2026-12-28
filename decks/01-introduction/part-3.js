@@ -152,10 +152,10 @@
       const dots = P.map((p) => { const e = document.createElementNS(NSV, 'path'); e.setAttribute('d', MARK[p.g]); e.setAttribute('class', HUE[p.g]); e.style.transition = 'none'; box.append(e); return e; });
       let flat = 0, turn = .7, last = 0;
       const draw = () => {
-        const a = turn * (1 - flat), c = Math.cos(a), n = Math.sin(a), up = .38 * (1 - flat);
+        const a = turn * (1 - flat), c = Math.cos(a), n = Math.sin(a), up = .26 * (1 - flat);
         const to = (x, y, z) => { z *= 1 - flat; const u = x * c + z * n, w = -x * n + z * c; return [u * 1.35, y * 1.35 - w * up, w]; };
         P.forEach((p, i) => { const [u, v, w] = to(p.x, p.y, p.z); dots[i].setAttribute('transform', `translate(${u.toFixed(1)},${v.toFixed(1)}) scale(${(1 + w / 900).toFixed(3)})`); });
-        const o = [-250, 150, -250], L = [[250, 150, -250], [-250, -90 - 60 * flat, -250], [-250, 150, 250]].map((q) => `M${to(...o).slice(0, 2)}L${to(...q).slice(0, 2)}`);
+        const o = [-250, 122, -250], L = [[250, 122, -250], [-250, -90 - 60 * flat, -250], [-250, 122, 250]].map((q) => `M${to(...o).slice(0, 2)}L${to(...q).slice(0, 2)}`);
         axes.setAttribute('d', L.join(''));
       };
       s.loop((t) => { if (flat < 1) turn += Math.min(.05, t - last) * .35; last = t; if (s.step >= 2) draw(); });
@@ -191,15 +191,21 @@
     notes: 'The last idea is to generate data that looks like the real data but does not exist. Some companies sell pictures of people who are not real, so you can use a face in an advertisement without needing the consent of a person or having legal problems. We list generative algorithms here with unsupervised learning, but some of them learn from labels. The word describes what comes out, not how it was supervised. Click the words Faces that do not exist to open the face generator in a window over the slide. Close the window to come back.',
     draw(s) {
       const make = (r) => { const t = Math.PI * (1.12 + r() * .76), k = 1 + Deck.normal(r) * .07; return { x: 640 + Math.cos(t) * 400 * k, y: 660 + Math.sin(t) * 420 * k }; };
-      s.pen('M268,505A400,420 0 0 1 1012,505', 1, 'sc'); s.svg.lastElementChild.setAttribute('style', 'stroke:var(--cf);stroke-width:110;stroke-linecap:round');
-      const r = Deck.random(2); for (let i = 0; i < 46; i++) s.g('<circle class="solid-a" r="10"/>', { 0: make(r), 2: { o: .35 } });
-      const layer = s.g('', { 2: {} }), q = Deck.random(77);
+      s.pen('M268,505A400,420 0 0 1 1012,505', 1, 'sc', 3); s.svg.lastElementChild.setAttribute('style', 'stroke:var(--cf);stroke-width:110;stroke-linecap:round');
+      const r = Deck.random(2); for (let i = 0; i < 46; i++) s.g('<circle class="solid-a" r="10"/>', { 0: make(r), 2: { o: .35 }, 3: { o: 0 } });
+      const layer = s.g('', { 2: {}, 3: { o: 0 } }), q = Deck.random(77);
       const more = (n) => { for (let i = 0; i < n; i++) { const p = make(q); layer.insertAdjacentHTML('beforeend', `<path class="s c" d="${MARK[3]}" transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) scale(1.1)"/>`); } while (layer.children.length > 160) layer.firstElementChild.remove(); };
       more(24);
       const ctl = s.html('<p class="ctl" style="right:60px;top:116px"><button type="button">Generate 10 more</button><a href="https://generated.photos/face-generator" target="_blank" rel="noopener" data-window>Faces that do not exist</a></p>');
       ctl.querySelector('button').addEventListener('click', () => more(10));
-      s.on((n) => { ctl.style.visibility = n >= 2 ? '' : 'hidden'; });
-      s.g('<circle class="solid-a" r="10"/><text x="24" y="9">real</text>', { 0: { x: 560, y: 480 } }); s.g(`<path class="s c" d="${MARK[3]}"/><text x="24" y="9">generated</text>`, { 2: { x: 560, y: 530 } });
+      s.on((n) => { ctl.style.visibility = n >= 2 ? '' : 'hidden'; ctl.firstElementChild.style.display = n > 2 ? 'none' : ''; });
+      s.g('<circle class="solid-a" r="10"/><text x="24" y="9">real</text>', { 0: { x: 560, y: 480 }, 3: { o: 0 } }); s.g(`<path class="s c" d="${MARK[3]}"/><text x="24" y="9">generated</text>`, { 2: { x: 560, y: 530 }, 3: { o: 0 } });
+      [['Without labels', 275, ['', '', ''], 'any animal'], ['With labels', 470, ['cat', 'dog', 'cat'], 'ask for a “cat”']].forEach(([t, y, names, ask], j) => {
+        s.t(t, 60, y + 10, 'bold', 3);
+        ['cat', 'dog', 'cat'].forEach((k, i) => s.g(`${Pic[k]}<text class="m bold" y="72">${names[i]}</text>`, { 3: { x: 390 + i * 150, y, k: 1.1 } }, { d: j * 400 + i * 80 }));
+        s.pen(arrow(790, y, 970), 3); s.t(ask, 875, y - 26, 'm', 3);
+        s.g(`<circle class="s c" r="62"/>${j ? Pic.cat : Pic.dog}<text class="m bold tc" y="92">new</text>`, { 3: { x: 1070, y } }, { d: 400 + j * 400 });
+      });
     },
   });
 
@@ -235,10 +241,10 @@
   });
 
   S.push({
-    tight: true, at: ['Reinforcement'], next: 'Next: reinforcement learning', icon: Pic.robot, lead: 'The last type does not start from examples. It learns by acting.',
+    tight: true, at: ['Reinforcement'], next: 'Next: reinforcement learning', icon: Pic.robot, lead: 'The next type does not start from examples. It learns by acting.',
     id: 'reinforcement-learning', title: 'Reinforcement learning: try, and get rewards', steps: 4,
-    say: ['The robot must reach the treasure without hitting a mountain or the dragon.', 'At first it moves at random and makes mistakes.', 'Good moves earn rewards and bad moves cost points. After 30 tries it is still learning.', 'After 1,000 tries it has found a good path. Nobody showed it the way.'],
-    notes: 'We use this mostly with robots and games. I want the robot to get there without hitting the mountain or the dragon. I let it move freely, at random. When it moves well I give it a reward, and when it moves badly I give it a punishment. In the end both become simple numbers. At first it bumps into things, but with rewards and punishments it learns which path is good. The learning here is real and runs in the browser, so you can press the buttons.',
+    say: ['The robot must reach the treasure without hitting a mountain or a dragon.', 'At first it moves at random and makes mistakes.', 'Good moves earn rewards and bad moves cost points. After 30 tries it is still learning.', 'After 1,000 tries it has found a good path. Nobody showed it the way.'],
+    notes: 'We use this mostly with robots and games. I want the robot to get there without hitting a mountain or a dragon. I let it move freely, at random. When it moves well I give it a reward, and when it moves badly I give it a punishment. In the end both become simple numbers. At first it bumps into things, but with rewards and punishments it learns which path is good. The learning here is real and runs in the browser, so you can press the buttons.',
     draw(s) {
       const MAP = ['....m...G', '..m.m.D..', '..m......', '....m.D..', 'S.m......'], W = 9, H = 5, K = 86, X = (c) => 100 + c * K, Y = (r) => 180 + r * K;
       s.g(`<path class="s n sl" style="stroke-width:1.5" d="${Array.from({ length: H + 1 }, (_, i) => `M${X(0) - K / 2},${Y(i) - K / 2}H${X(W) - K / 2}`).join('')}${Array.from({ length: W + 1 }, (_, i) => `M${X(i) - K / 2},${Y(0) - K / 2}V${Y(H) - K / 2}`).join('')}"/>`);
@@ -258,7 +264,7 @@
         const { p, sum } = walk(q, eps, rnd), last = p[p.length - 1], end = MAP[last[1]][last[0]];
         const at = (i) => { bot.style.transition = instant ? 'none' : 'transform .11s linear'; bot.style.transform = `translate(${X(p[i][0])}px,${Y(p[i][1]) + 6}px) scale(.72)`; trail.setAttribute('d', 'M' + p.slice(0, i + 1).map(([c, r]) => `${X(c)},${Y(r)}`).join('L')); };
         tries.textContent = done ? `After ${done.toLocaleString('en')} tries` : 'First try';
-        const finish = () => { score.textContent = `${end === 'G' ? 'Reached the treasure' : end === 'D' ? 'Met the dragon' : 'Got lost'}: ${sum < 0 ? '−' : '+'}${Math.abs(sum)}`; };
+        const finish = () => { score.textContent = `${end === 'G' ? 'Reached the treasure' : end === 'D' ? 'Met a dragon' : 'Got lost'}: ${sum < 0 ? '−' : '+'}${Math.abs(sum)}`; };
         if (instant) { at(p.length - 1); return finish(); }
         score.textContent = ''; let i = 0; at(0);
         timer = setInterval(() => { if (++i >= p.length) { clearInterval(timer); return finish(); } at(i); }, 120);
@@ -288,6 +294,38 @@
       s.pen('M90,475H200Q280,330 350,475H430Q540,310 640,475L650,475Q720,240 790,475H830Q920,320 1010,475H1130', 1, 'sa');
       s.g(Pic.robot, { 0: { x: 540, y: 585, k: .8, r: 70 }, 1: { x: 1110, y: 482, k: .85, r: 0 } });
       s.say.style.cssText = 'top:112px;bottom:auto;right:620px';
+    },
+  });
+
+  // A tiny language model: which word came after which in these seven sentences.
+  const TEXT = ['the cat drinks milk', 'the cat eats fish', 'the cat sleeps', 'the dog eats meat', 'the dog sleeps', 'my cat eats fish', 'my dog drinks water'];
+  const after = (w) => { const c = {}; TEXT.forEach((t) => { const q = t.split(' '), i = q.indexOf(w); if (i >= 0 && q[i + 1]) c[q[i + 1]] = (c[q[i + 1]] || 0) + 1; }); const n = Object.values(c).reduce((a, b) => a + b, 0); return Object.entries(c).map(([k, v]) => [k, v / n]).sort((a, b) => b[1] - a[1]); };
+
+  S.push({
+    tight: true, at: ['Self-supervised'], next: 'Next: self-supervised learning', lead: 'One question is left, and you will hear it often: what about ChatGPT?',
+    icon: '<path class="s n" style="stroke-width:6" d="M-44,12H-30M-22,12H-4"/><rect class="s b" x="6" y="-20" width="38" height="34"/>',
+    id: 'self-supervised-learning', title: 'Self-supervised learning: where does ChatGPT fit?', steps: 4,
+    say: ['ChatGPT writes one small piece of text at a time. So first it must learn to guess what comes next.', 'Hide the next word. The text itself gives the label, so nobody writes labels by hand.', 'This tiny model only counted words in seven sentences. Choose the next word and write with it.', 'Then people help: they write good example answers, and they compare its answers.'],
+    notes: 'Students always ask where ChatGPT fits, so answer it here. We take a text, hide the next word, and ask the model to guess it. The hidden word is the label, so every page of text gives thousands of free examples. That is self-supervised learning. The small model on the slide only counts which word came after which. It can write a sentence that is not in its data, such as the dog eats fish, and it can also be wrong. ChatGPT works with pieces of words, looks at much more than the last word, and learned from a huge amount of text. After that it uses the two types we already know: supervised learning on example answers, and reinforcement learning, where the reward comes from people who compare answers.',
+    draw(s) {
+      s.t('The cat drinks', 610, 330, 'xl e', 0, 1); s.g('<rect class="s b" x="0" y="-72" width="250" height="92"/>', { 0: { x: 650, y: 330 }, 1: { o: 0 } }); s.t('?', 775, 330, 'xl m tb', 0, 1);
+      s.t('What the model sees', 640, 180, 'e dim', 1, 2); s.t('Label', 780, 180, 'tb bold', 1, 2);
+      [['the', 'cat'], ['the cat', 'drinks'], ['the cat drinks', 'milk']].forEach(([a, b], i) => { s.g(`<text class="lg e">${a}</text>`, { 1: { x: 640, y: 265 + i * 95 }, 2: { o: 0 } }, { d: i * 350 }); s.g(`<rect class="s b" x="-14" y="-46" width="170" height="64"/><text class="lg">${b}</text>`, { 1: { x: 780, y: 265 + i * 95 }, 2: { o: 0 } }, { d: i * 350 + 180 }); });
+      s.t('All it has read', 60, 175, 'bold', 2, 3); TEXT.forEach((t, i) => s.t(t, 60, 225 + i * 46, 'dim', 2, 3));
+      const line = s.g('<text class="lg"></text>', { 2: { x: 480, y: 215 }, 3: { o: 0 } }).firstElementChild, bars = s.g('', { 2: { x: 480, y: 300 }, 3: { o: 0 } });
+      const ctl = s.html('<p class="ctl" style="left:480px;top:500px"></p>'); let words = [];
+      const show = () => {
+        const o = words.length ? after(words[words.length - 1]) : [['the', 5 / 7], ['my', 2 / 7]], end = !o.length;
+        line.textContent = words.length ? words.join(' ') + (end ? '.' : ' …') : '…';
+        bars.innerHTML = end ? `<text>${TEXT.includes(words.join(' ')) ? 'This sentence was in its data.' : 'A new sentence. It was not in its data.'}</text>` : o.map(([w, p], i) => `<text class="bold" y="${i * 56}">${w}</text><rect class="solid-a" x="130" y="${i * 56 - 24}" width="${p * 420}" height="30"/><text x="${145 + p * 420}" y="${i * 56}">${Math.round(p * 100)}%</text>`).join('');
+        ctl.replaceChildren(...[...o.map(([w]) => w), 'Start again'].map((w, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = w; b.addEventListener('click', () => { words = i < o.length ? [...words, w] : []; show(); }); return b; }));
+      };
+      s.on((n) => { ctl.style.visibility = n === 2 ? '' : 'hidden'; words = ['the', 'dog']; show(); });
+      [['Read a lot of text', 'guess the next word', 'Self-supervised', 'c'], ['Study good answers', 'written by people', 'Supervised', 'a'], ['Get rewards', 'people compare its answers', 'Reinforcement', 'b']].forEach(([a, b, t, c], i) => {
+        const pic = ['<path class="s" d="M-58,-68H30L58,-40V68H-58Z"/><path class="s n sl" d="M-34,-30H20M-34,-4H34M-34,22H34"/><rect class="s c" x="4" y="36" width="34" height="20"/>', Pic.person('a') + '<path class="s n" d="M52,-30H124V20H86L70,38V20H52Z"/><path class="s n sa" d="M72,-6L84,6L106,-18"/>', Pic.robot + '<path class="s n sb" style="stroke-width:6" d="M58,0H86M72,-14V14"/>'][i];
+        s.g(`<g transform="translate(${i ? -24 : 0},0) scale(1.15)">${pic}</g><text class="lg m t${c}" y="-125">${t}</text><text class="m bold" y="140">${a}</text><text class="m" y="178">${b}</text>`, { 3: { x: 225 + i * 415, y: 330 } }, { d: i * 350 });
+        if (i) s.pen(arrow(i * 415 - 28, 330, i * 415 + 42), 3);
+      });
     },
   });
 })();

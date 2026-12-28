@@ -66,7 +66,7 @@ window.Maps = (() => {
       const names = branches.map((b) => s.g(both(b.name))), icons = branches.map((b) => s.g(b.icon || '')), ticks = branches.map(() => s.g(`<circle class="solid-a" r="17"/>${tick}`));
       const ring = s.g('<path class="s n sb" style="stroke-width:6" d="M-105,0H105"/>'), leaves = more.map((t) => s.g(`<text class="sm m">${t}</text><text class="long">${t}</text>`));
       travel(s, (now, tall) => {
-        const Y = (i) => 60 + i * 110 + (i > k ? more.length * 46 : 0);
+        const drop = Math.min(110, (560 - more.length * 46) / (N - 1)), Y = (i) => 60 + i * drop + (i > k ? more.length * 46 : 0);
         trunk.style.opacity = tall ? 0 : 1;
         at(ring, tall ? 361 : X(now), tall ? Y(now) + 28 : 402, tall ? 1.2 : 1);
         branches.forEach((b, i) => {

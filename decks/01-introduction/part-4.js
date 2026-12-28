@@ -8,24 +8,28 @@
     icon: `<path class="s fa" d="M-38,-24Q30,-44 38,4Q24,42 -18,34Q-52,18 -38,-24Z"/><path class="solid-a" d="${TRI}"/>`,
     id: 'batch-or-online', title: 'Batch or online learning: train once, or keep going', steps: 4,
     say: ['Batch learning: train on the data we have, then use the model as it is.', 'The world changes, but the model does not. To update it, we train again from the start.', 'Online learning: update the model a little each time new data arrives.', 'Mini-batches over a fixed dataset, as in most neural network training, are normally still offline.'],
-    notes: 'This is another way to divide machine learning. In batch learning I train the model on the data I have. If I like it I use it, and if the data changes I must build it again. In online learning new data comes and the model keeps learning from it. This is good for systems that receive data as a flow and must adapt quickly. A decision tree cannot simply be adjusted: we build the tree again. Feeding a network in mini-batches looks similar, but if the dataset is fixed we normally call it offline.',
+    notes: 'This is another way to divide machine learning. In batch learning I train the model on the data I have. If I like it I use it, and if the data changes I must build it again. In online learning new data comes and the model keeps learning from it. This is good for systems that receive data as a flow and must adapt quickly. A normal decision tree cannot simply be adjusted, so we build it again. There are special trees that can learn from a stream, but we do not use them here. Feeding a network in mini-batches looks similar, but if the dataset is fixed we normally call it offline.',
     draw(s) {
+      const CUT = { 3: { o: 0 } };
       const r = Deck.random(12), P = Array.from({ length: 54 }, (_, i) => { const x = 110 + i * 20, m = x < 520 ? 450 : x < 760 ? 450 - (x - 520) * .85 : 246; return { x, y: m + Deck.normal(r) * 17 }; });
-      s.g('<path class="s n sl" d="M80,130V570H1210"/>'); s.t('Time', 1210, 602, 'sm e dim'); s.t('Value', 94, 146, 'sm dim');
-      P.forEach((p, i) => s.g('<circle class="solid-a" r="8"/>', { [p.x < 500 ? 0 : 1]: p }, { d: p.x < 500 ? i * 15 : (i - 20) * 28 }));
-      s.pen('M100,450H500', 0, 'sb', 1); s.pen('M100,450H1190', 1, 'sb');
-      s.t('batch model', 1185, 490, 'e bold tb', 1);
+      s.g('<path class="s n sl" d="M80,130V570H1210"/>', { 0: {}, ...CUT }); s.t('Time', 1210, 602, 'sm e dim', 0, 3); s.t('Value', 94, 146, 'sm dim', 0, 3);
+      P.forEach((p, i) => s.g('<circle class="solid-a" r="8"/>', { [p.x < 500 ? 0 : 1]: p, 3: { x: 118 + Math.floor(i / 9) * 194 + (i % 3) * 38, y: 290 + Math.floor((i % 9) / 3) * 38 } }, { d: p.x < 500 ? i * 15 : (i - 20) * 28 }));
+      s.pen('M100,450H500', 0, 'sb', 1); s.pen('M100,450H1190', 1, 'sb', 3);
+      s.t('batch model', 1185, 490, 'e bold tb', 1, 3);
       let w = 450; const line = P.map((p) => { w += .3 * (p.y - w); return `${p.x},${w.toFixed(1)}`; });
-      s.pen('M' + line.join('L'), 2, 'sc'); s.svg.lastElementChild.style.strokeWidth = 6;
-      s.t('online model', 1185, 172, 'e bold tc', 2);
-      s.g('<path class="s n" d="M0,0V-140m-9,14l9,-14l9,14M0,0m-9,-14l9,14l9,-14"/>', { 1: { x: 960, y: 435 } }); s.t('error', 980, 375, '', 1);
+      s.pen('M' + line.join('L'), 2, 'sc', 3); s.svg.lastElementChild.style.strokeWidth = 6;
+      s.t('online model', 1185, 172, 'e bold tc', 2, 3);
+      s.g('<path class="s n" d="M0,0V-140m-9,14l9,-14l9,14M0,0m-9,-14l9,14l9,-14"/>', { 1: { x: 960, y: 435 }, ...CUT }); s.t('error', 980, 375, '', 1, 3);
+      s.t('one fixed dataset, cut into mini-batches', 640, 195, 'lg m', 3);
+      for (let i = 0; i < 6; i++) s.g(`<circle class="s n dash" r="82"/><text class="m bold" y="122">${i + 1}</text>`, { 3: { x: 156 + i * 194, y: 328 } }, { d: 500 + i * 120 });
+      s.pen('M1126,475C1126,560 156,560 156,475m-10,16l10,-16l12,14', 3, 'sa'); s.t('then the same data again', 640, 590, 'm ta', 3);
     },
   });
 
   S.push({
     id: 'instance-or-model', title: 'Instance-based or model-based: what do we keep?', steps: 4,
     say: ['Triangles and squares, and one new point. Which is it?', 'Instance based: compare it with the stored examples. Two of the nearest three are triangles.', 'Model based: first turn the examples into a boundary. Inside is triangle, outside is square.', 'Afterwards we can throw the examples away. The boundary is all we keep.'],
-    notes: 'In instance-based learning I always carry the whole dataset. I put the new point among the old ones and see what it is closest to. Here two triangles and one square are nearest, so it is a triangle. In model-based learning I train a model first, and I only need to keep that shape: whatever falls inside is a triangle, whatever falls outside is a square. In this course only K-nearest neighbours, in lecture 8, is instance based. The rest are model based.',
+    notes: 'In instance-based learning I always carry the whole dataset. I put the new point among the old ones and see what it is closest to. Here two triangles and one square are nearest, so it is a triangle. In model-based learning I train a model first, and I only need to keep that shape: whatever falls inside is a triangle, whatever falls outside is a square. In this course the clear instance-based example is K-nearest neighbours, in lecture 8. Most of the others are model based. An SVM with a kernel is a little of both, because it keeps some of the examples, as we will see in lecture 5.',
     draw(s) {
       const N = { x: 700, y: 340 };
       const T = [[655, 300], [680, 405], [560, 330], [500, 270], [590, 430], [480, 400], [600, 235], [400, 340], [530, 490], [440, 470]], Q = [[772, 308], [830, 400], [860, 260], [790, 500], [940, 350], [700, 165], [960, 480], [300, 190], [250, 380], [310, 545], [860, 180], [660, 580], [1040, 280]];
@@ -41,12 +45,15 @@
   });
 
   const QUIZ = [
+    ['We use the size of a house to predict its price. Which one is the label?', ['Size', 'Price'], [1], 'The label is the value we want to predict. The size is a feature.'],
     ['A news site groups its articles by topic. Nobody told it the topics.', ['Supervised', 'Unsupervised'], [1], 'There are no labels, so the site is looking for groups. This is clustering.'],
     ['A bank looks for fraud, using old payments marked “fraud” or “normal”.', ['Supervised', 'Unsupervised'], [0], 'The old payments are labelled. Without those marks, it could use anomaly detection instead.'],
     ['A shop estimates how much money a visitor will spend.', ['Classification', 'Regression'], [1], 'The answer is a number.'],
     ['A phone turns your speech into text.', ['Classification', 'Regression'], [0], 'It chooses each piece of text from a known list, so each choice is a category.'],
     ['A social network suggests people you may know.', ['Supervised', 'Unsupervised'], [0, 1], 'Both can work. It can learn from past accepted requests, or look for groups of connected people.'],
     ['A robot learns to walk by trying, falling and trying again.', ['Supervised', 'Reinforcement'], [1], 'It learns from the results of its own actions, not from labelled examples.'],
+    ['A model is trained again on all the data every month. Between trainings it does not change.', ['Batch', 'Online'], [0], 'It learns only when we train it again. An online model learns a little from each new example.'],
+    ['A model keeps all the old examples and compares each new one with them.', ['Instance based', 'Model based'], [0], 'It needs the examples to answer. A model-based method keeps only what it learned from them.'],
   ];
   S.push({
     part: 'Review', lead: 'That was the last new idea. Let us see what stays with us.',
@@ -93,7 +100,7 @@
       s.say.remove();
       s.html(`<ul class="fill" style="position:absolute;left:60px;right:60px;top:135px">${[
         ['Grokking Machine Learning', 'https://www.manning.com/books/grokking-machine-learning', 'Luis Serrano. Start here: fewer ideas, explained deeply.'],
-        ['Hands-On Machine Learning', 'https://github.com/ageron/handson-ml3', 'Aurélien Géron. Many more ideas, less depth. The link opens its code.'],
+        ['Hands-On Machine Learning', 'https://github.com/ageron/handson-mlp', 'Aurélien Géron, 2025 edition. Many more ideas, less depth. The link opens its code.'],
         ['Stanford CS229', 'https://cs229.stanford.edu/', 'The university course, with more of the maths.'],
         ['Google Colab', 'https://colab.research.google.com/', 'Where we write code. You need only a laptop and a browser.'],
       ].map(([t, u, d]) => `<li style="margin-bottom:34px"><a href="${u}" target="_blank" rel="noopener" style="font-size:44px;font-weight:700;letter-spacing:-.02em">${t}</a><br>${d}</li>`).join('')}</ul>`);
