@@ -110,12 +110,19 @@
       },
       /* Text shown from one step until another. */
       t: (str, x, y, c = '', from = 0, to = 99) => s.g(`<text class="${c}">${str}</text>`, { [from]: { x, y }, [to]: { o: 0 } }),
-      /* A line that draws itself at a step. */
+      /* A line that draws itself at a step. An arrow is a path with a second part, its head: each part waits for
+         the one before it, so the head comes after the line. Returns the first part; the others copy its width. */
       pen(d, from = 0, c = '', to = 99) {
-        const e = document.createElementNS(NS, 'path');
-        e.setAttribute('d', d); e.setAttribute('pathLength', 1); e.setAttribute('class', 'pen ' + c);
-        svg.append(e); pens.push({ e, from, to });
-        return e;
+        let end = null;
+        const parts = d.split(/(?=[Mm])/).map((v) => {
+          const e = document.createElementNS(NS, 'path');
+          e.setAttribute('d', end && v[0] === 'm' ? `M${end.x},${end.y}${v}` : v); e.setAttribute('pathLength', 1); e.setAttribute('class', 'pen ' + c);
+          svg.append(e);
+          if (d.lastIndexOf('m') > 0) end = e.getPointAtLength(e.getTotalLength());
+          return e;
+        });
+        pens.push({ parts, from, to });
+        return parts[0];
       },
       html(markup) { const t = document.createElement('div'); t.innerHTML = markup; const e = t.firstElementChild; section.append(e); return e; },
       on(fn) { fns.push(fn); },
@@ -163,8 +170,14 @@
           e.style.opacity = p.o;
           e.style.pointerEvents = p.o ? '' : 'none';
         }
-        for (const { e, from, to } of pens) e.classList.toggle('on', n >= from && n < to);
-        for (const f of fns) f(n, instant);
+        for (const { parts, from, to } of pens) {
+          const on = n >= from && n < to, line = .65 / (parts.length - 1);
+          parts.forEach((e, i) => {
+            if (i) e.style.strokeWidth = parts[0].style.strokeWidth;
+            if (parts.length > 1) { e.style.transitionDelay = on ? `${line * i}s` : ''; e.style.transitionDuration = on ? `${i < parts.length - 1 ? line : .25}s, .1s` : ''; }
+            e.classList.toggle('on', on);
+          });
+        }        for (const f of fns) f(n, instant);
         video?.show(n);
         if (instant) { section.getBoundingClientRect(); section.classList.remove('snap'); }
       },
