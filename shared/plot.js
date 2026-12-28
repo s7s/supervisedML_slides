@@ -20,12 +20,12 @@ window.Plot = (() => {
     const ends = (a, b, c) => { const out = []; walk(a, b, c, (p, f, m) => { if (f === 0) out.push(p); if (m) out.push(m); }); return out.slice(0, 2); };
     return {
       X, Y,
-      /* A boundary a·x + b·y + c = 0, for lectures about classes. zones colours the two sides, cut draws the line. Both have set(a, b, c). */
+      /* A boundary a·x + b·y + c = 0, for lectures about classes. zones colours the two sides, cut draws the line. Both have set(a, b, c), and zones leaves the scores between -m and m empty with set(a, b, c, m). */
       zones(k = { 0: {} }) {
         const both = s.g('<polygon style="fill:var(--af)"/><polygon style="fill:var(--bf)"/>', k), [p, q] = both.children;
         both.parentNode.prepend(both);
         for (const e of [p, q]) e.style.opacity = .5;
-        return { set(a, b, c) { p.setAttribute('points', part(a, b, c)); q.setAttribute('points', part(-a, -b, -c)); } };
+        return { set(a, b, c, m = 0) { p.setAttribute('points', part(a, b, c - m)); q.setAttribute('points', part(-a, -b, -c - m)); } };
       },
       cut(cls = '', k = { 0: {} }, style = 'stroke-width:6') {
         const e = path(cls, k, style);
