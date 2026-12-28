@@ -10,6 +10,10 @@ window.Pic = (() => {
     dog: `<path class="s fa" d="M-28,-26Q0,-44 28,-26Q38,22 0,38Q-38,22 -28,-26Z"/><path class="s fa" d="M-25,-29Q-54,-28 -46,16Q-30,12 -28,-8ZM25,-29Q54,-28 46,16Q30,12 28,-8Z"/>${face}<ellipse class="ink" cx="0" cy="13" rx="8" ry="6"/><path class="s n" d="M0,18v7" style="stroke-width:2.5"/>`,
     person: (c = '') => `<circle class="s ${c}" cx="0" cy="-26" r="17"/><path class="s ${c}" d="M-30,36Q-30,-2 0,-2Q30,-2 30,36Z"/>`,
     robot: '<path class="s n" d="M0,-34v-12"/><circle class="ink" cx="0" cy="-48" r="5"/><rect class="s fa" x="-28" y="-34" width="56" height="42" rx="8"/><circle class="ink" cx="-11" cy="-14" r="5"/><circle class="ink" cx="11" cy="-14" r="5"/><path class="s fa" d="M-20,14h40v24h-40z"/>',
+    /* Aliens for lecture 4. The happy one is round and the sad one is square, so the shape alone tells them apart. */
+    alien: (happy) => (happy
+      ? '<path class="s n sa" d="M-10,-20L-17,-36M10,-20L17,-36"/><circle class="solid-a" cx="-18" cy="-38" r="5"/><circle class="solid-a" cx="18" cy="-38" r="5"/><circle class="s a" r="24"/><circle class="ink" cx="-9" cy="-5" r="4"/><circle class="ink" cx="9" cy="-5" r="4"/><path class="s n" d="M-11,6Q0,18 11,6"/>'
+      : '<path class="s n sb" d="M-11,-20Q-14,-36 -28,-32M11,-20Q14,-36 28,-32"/><rect class="s b" x="-23" y="-22" width="46" height="45" rx="5"/><circle class="ink" cx="-9" cy="-5" r="4"/><circle class="ink" cx="9" cy="-5" r="4"/><path class="s n" d="M-10,14Q0,3 10,14"/>'),
     house: (c = '') => `<path class="s ${c}" d="M-34,34V-6L0,-36L34,-6V34Z"/><path class="s" d="M-9,34V10H9V34Z"/>`,
     mountain: '<path class="s" d="M-38,32L-8,-32L10,4L20,-10L40,32Z"/><path class="s n" d="M-20,-6l8,6 8,-8"/>',
     dragon: '<path class="s b" d="M-12,2L-46,-30L-30,-29L-22,-44L-8,-28L4,-4Z"/><path class="s b" d="M-40,32Q-46,6 -16,-2Q-10,-30 8,-33L4,-46L17,-36L25,-47L28,-32L46,-22L43,-12L24,-13Q19,-3 26,10Q32,30 16,32Z"/><circle class="ink" cx="24" cy="-25" r="3.500"/><path class="s n sb" d="M50,-10l9,5M47,-4l7,10"/>',

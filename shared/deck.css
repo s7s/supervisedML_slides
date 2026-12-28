@@ -75,7 +75,7 @@ svg.plot { touch-action: none; }
 .math .fr { vertical-align: middle; margin: 0 .12em; }
 .math small { margin-left: 1em; font-size: 28px; font-weight: 500; letter-spacing: 0; color: var(--dim); }
 .fr { display: inline-grid; text-align: center; font-size: .76em; line-height: 1.15; } .fr > span:first-child { border-bottom: 3px solid; padding: 0 .15em; }
-.tall .math { font-size: 38px; margin-top: 10px; } .tall .reveal .math p { min-height: 124px; flex-wrap: wrap; row-gap: 0; } .tall .math small { margin-left: 0; font-size: 30px; }
+.tall .math { font-size: 38px; margin-top: 10px; } .tall .reveal .math p { min-height: 124px; flex-wrap: wrap; row-gap: 0; } .tall .math small { margin-left: 0; font-size: 30px; } .tall .math .wrap { display: block; margin-top: 14px; }
 /* A video as the last moment of a scene */
 .film { position: absolute; z-index: 2; left: 50%; top: 100px; width: calc(506px * var(--ratio)); height: 506px; transform: translateX(-50%); display: none; place-items: center; font-size: 32px; }
 .filming .film { display: grid; }
