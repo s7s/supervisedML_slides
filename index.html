@@ -30,7 +30,7 @@ a:focus-visible { outline: 3px solid var(--a); outline-offset: 3px; }
 <button class="theme" type="button" aria-label="Switch light or dark mode"></button>
 <script>
 // A lecture with an address is ready. The others are in preparation.
-const decks = [['Introduction', 'decks/01-introduction/'], ['Linear Regression'], ['Polynomial Regression'], ['Perceptron and Logistic Regression'], ['Support Vector Machine'], ['Classification Performance'], ['Decision Trees'], ['K-Nearest Neighbors'], ['Ensemble Learning'], ['ML in Practice']];
+const decks = [['Introduction', 'decks/01-introduction/'], ['Linear Regression', 'decks/02-linear-regression/'], ['Polynomial Regression'], ['Perceptron and Logistic Regression'], ['Support Vector Machine'], ['Classification Performance'], ['Decision Trees'], ['K-Nearest Neighbors'], ['Ensemble Learning'], ['ML in Practice']];
 document.querySelector('.decks').innerHTML = decks.map(([t, u], i) => u
   ? `<li><h2><a href="${u}index.html">${i + 1}. ${t}</a></h2></li>`
   : `<li class="soon"><h2>${i + 1}. ${t}</h2>In preparation</li>`).join('');

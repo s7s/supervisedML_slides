@@ -69,6 +69,13 @@ svg.plot { touch-action: none; }
 .votes button[aria-pressed="true"] { font-weight: 700; } .votes button[aria-pressed="true"] .t { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
 .votes .v { order: -1; font-weight: 700; } .v.spam { color: var(--b); } .v.ham { color: var(--a); }
 
+/* Equations that build line by line */
+.math { position: absolute; left: 60px; right: 60px; top: 118px; font-size: 44px; line-height: 1.1; font-weight: 700; letter-spacing: -.01em; }
+.reveal .math p { min-height: 98px; display: flex; align-items: center; gap: .28em; white-space: pre; transition: opacity .5s; }
+.math .fr { vertical-align: middle; margin: 0 .12em; }
+.math small { margin-left: 1em; font-size: 28px; font-weight: 500; letter-spacing: 0; color: var(--dim); }
+.fr { display: inline-grid; text-align: center; font-size: .76em; line-height: 1.15; } .fr > span:first-child { border-bottom: 3px solid; padding: 0 .15em; }
+.tall .math { font-size: 38px; margin-top: 10px; } .tall .reveal .math p { min-height: 124px; flex-wrap: wrap; row-gap: 0; } .tall .math small { margin-left: 0; font-size: 30px; }
 /* A video as the last moment of a scene */
 .film { position: absolute; z-index: 2; left: 50%; top: 100px; width: calc(506px * var(--ratio)); height: 506px; transform: translateX(-50%); display: none; place-items: center; font-size: 32px; }
 .filming .film { display: grid; }
