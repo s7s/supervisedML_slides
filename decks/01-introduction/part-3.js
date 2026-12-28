@@ -8,7 +8,8 @@
   const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
 
   S.push({
-    part: 'Types of learning', id: 'types-of-learning', title: 'Different problems need different ways to learn', steps: 4,
+    part: 'Types of learning', icon: Pic.robot, lead: 'We can name the data. Now we see which way of learning fits which problem.',
+    id: 'types-of-learning', title: 'Types of learning: one way does not fit all', steps: 4,
     say: ['Would you learn all four of these in the same way?', 'Supervised learning: learn from examples that come with the answer. This is our course.', 'Unsupervised learning: no answers, so look for structure in the data.', 'Reinforcement learning: act, collect rewards, and improve.'],
     notes: 'Think about how you would learn each one: the price of a house, whether an email is spam, which films people may like, and how to play chess. You would learn them in different ways, so the machine needs different ways too. The three types are supervised, unsupervised and reinforcement learning. We study only the first in this course, and we look at the other two quickly so you know where our limits are. Real recommendation systems often mix these types.',
     draw(s) {
@@ -26,7 +27,7 @@
   });
 
   S.push({
-    id: 'supervised-learning', title: 'Supervised learning uses labelled examples', steps: 4,
+    at: ['Supervised'], icon: Pic.dog, id: 'supervised-learning', title: 'Supervised learning uses labelled examples', steps: 4,
     say: ['Remember: examples come in pairs, a picture and its label.', 'Formulate: find what separates one label from the other.', 'Predict: give a label to an animal it has never seen.', 'If the label is a category, it is classification. If it is a number, it is regression.'],
     notes: 'The data must come in pairs: the features and the label. The model looks at all the pictures and picks up rules: dogs have certain details, cats have others. Then a new animal arrives, and from its shape the model says dog. Labels are of two kinds, so supervised learning has two kinds. Ask for examples around us: Face ID, or a camera separating the person from the background, are classification.',
     draw(s) {
@@ -45,7 +46,7 @@
   });
 
   S.push({
-    tight: true, id: 'steering', title: 'One road, two kinds of answer', steps: 4,
+    tight: true, at: ['Supervised'], id: 'steering', title: 'Regression or classification: steering a car', steps: 4,
     film: { id: 'xXKP2CojTKk', title: 'Learning end-to-end driving: predicting steering wheel angles' },
     say: ['A camera records the road while a person drives. The label is the steering angle.', 'Regression: the model gives an exact angle. Drag the slider to bend the road.', 'Classification: the same road, but one of five answers. Coarser, and sometimes enough.', 'A real one: the model sees the road and predicts the steering angle.'],
     notes: 'In this project they put a camera in a car and a person drove. They recorded the picture of the road and the steering angle together, and trained a model on them. Then a motor on the steering wheel followed the model, like a small self-driving car. Is it classification or regression? Both are possible. Regression is better here, but you could divide the angle into hard left, left, straight, right and hard right. It depends on the performance your project needs. The last step plays a real example. Press again to move on.',
@@ -73,6 +74,8 @@
   });
 
   S.push({
+    at: ['Unsupervised', 'Clustering'], next: 'Next: unsupervised learning', lead: 'Supervised learning had the answers. Now the data comes without labels.',
+    icon: '<circle class="none" cx="-22" cy="-14" r="9"/><circle class="none" cx="-4" cy="-26" r="9"/><circle class="none" cx="-2" cy="-4" r="9"/><circle class="none" cx="20" cy="16" r="9"/><circle class="none" cx="32" cy="-2" r="9"/>',
     id: 'clustering', title: 'Clustering finds groups without labels', steps: 3,
     say: ['Emails with no labels, placed by size and number of recipients. Do you see groups?', 'Each centre collects the nearest emails, then moves to their middle, until nothing changes.', 'It gives as many groups as you ask for. Choosing the number is our job.'],
     notes: 'Now the model gets features without labels. It says these look alike and those look alike, but it does not know what they are. If I plot my emails and they fall into groups, I can call each one a cluster. Ask for other examples: ads are a good one. If you start watching certain ads, you get more from the same group. Use the buttons to ask for two, three or four groups. The points are invented.',
@@ -109,7 +112,7 @@
   });
 
   S.push({
-    id: 'anomaly-detection', title: 'Spot what does not look like the rest', steps: 4,
+    at: ['Unsupervised', 'Anomaly detection'], id: 'anomaly-detection', title: 'Anomaly and novelty detection: spot the odd one', steps: 4,
     say: ['A camera in a car records only normal rides. The model learns what normal looks like.', 'A new moment close to what it has seen: no alert.', 'Something it has never seen: alert. Drag the point to try. This is novelty detection.', 'Anomaly detection is close, but here the training data may already hide a few odd cases.'],
     notes: 'Suppose we want to notice violence inside a car. We put a camera there and record normal rides, the ordinary things that happen. When the new events look like the old ones, the model stays quiet. When it sees something strange, it raises an alert, and a security person looks at the screen. We never told it what violence is. Learning from clean data is called novelty detection. In anomaly detection, the training data may already contain some outliers.',
     draw(s) {
@@ -134,7 +137,7 @@
   });
 
   S.push({
-    tight: true, id: 'fewer-features', title: 'Describe the data with fewer features', steps: 5,
+    tight: true, at: ['Unsupervised', 'Dimensionality reduction'], id: 'fewer-features', title: 'Dimensionality reduction: use fewer features', steps: 5,
     say: ['Five features describe a house.', 'Many of them say the same thing, so two can carry most of the story.', 'Fewer features also help us see. Here is data with three features.', 'Squeeze it to two, and we can draw it on a flat page.', 'Points that stay neighbours tell us something. Gaps between groups can mislead: these two were far apart in depth.'],
     notes: 'This is dimensionality reduction. Size, bedrooms and bathrooms can become one general size; crime rate and distance to school can become neighbourhood quality. Usually the new features have no clear name. It helps with visualization: a neural network may give 1024 numbers for each picture, and nobody can draw 1024 axes, so we reduce them to two. If similar pictures land together, that is a good sign. But it is not proof, because these plots can distort the distances between groups.',
     draw(s) {
@@ -163,7 +166,7 @@
   });
 
   S.push({
-    id: 'association-rules', title: 'Find what goes together', steps: 4,
+    at: ['Unsupervised', 'Association rules'], id: 'association-rules', title: 'Association rules: find what goes together', steps: 4,
     say: ['Six customers, six shopping baskets.', 'Bread appears in five of them.', 'Four of those five also have cheese.', 'A rule: who buys bread often buys cheese. Put them side by side and sales can grow.'],
     notes: 'This is association rule learning. If you like this, you will probably like that. A shop can use it to put products that sell together next to each other and increase sales. The baskets are invented, and the count is simple: of the five baskets with bread, four also have cheese.',
     draw(s) {
@@ -183,7 +186,7 @@
   });
 
   S.push({
-    id: 'generative-algorithms', title: 'Generate new data that looks real', steps: 4,
+    at: ['Unsupervised', 'Generative algorithms'], id: 'generative-algorithms', title: 'Generative algorithms: new data that looks real', steps: 4,
     say: ['These points are real data.', 'The model learns where real points usually fall.', 'Then it creates new points in the same places. None of them existed before.', '“Generative” describes the output. Such models may learn with labels or without them.'],
     notes: 'The last idea is to generate data that looks like the real data but does not exist. Some companies sell pictures of people who are not real, so you can use a face in an advertisement without needing the consent of a person or having legal problems. We list generative algorithms here with unsupervised learning, but some of them learn from labels. The word describes what comes out, not how it was supervised. Click the words Faces that do not exist to open the face generator in a window over the slide. Close the window to come back.',
     draw(s) {
@@ -201,7 +204,9 @@
   });
 
   S.push({
-    id: 'partly-labelled-data', title: 'A few labels can go a long way', steps: 5,
+    at: ['Semi-supervised'], next: 'Next: semi-supervised learning', lead: 'What if only a few examples have labels?',
+    icon: '<circle class="solid-a" cx="-26" cy="-16" r="10"/><rect class="solid-b" x="16" y="8" width="20" height="20"/><circle class="none" cx="-4" cy="-28" r="9"/><circle class="none" cx="-8" cy="0" r="9"/><circle class="none" cx="12" cy="-10" r="9"/><circle class="none" cx="36" cy="-10" r="9"/>',
+    id: 'partly-labelled-data', title: 'Semi-supervised learning: a few labels go far', steps: 5,
     say: ['Labelling everything is slow and expensive, so we label only a few points.', 'Train on those few, predict the rest, and keep only the predictions the model is confident about.', 'Those predictions become labels. Train again, and repeat.', 'Now every point has a label.', 'Confident is not the same as correct. The circled points are wrong, and their mistakes spread.'],
     notes: 'This is semi-supervised learning, between supervised and unsupervised. One way is to cluster the data first and then name each cluster. Another way is self-training. Annotation costs time and money, so we annotate a small part, train a model, and try it on the rest. We keep the predictions with high confidence as labels, add them to the training data, and repeat. We cannot say high accuracy, because unlabelled data has no answers to check against.',
     draw(s) {
@@ -225,12 +230,13 @@
         if (p.g !== own[i]) s.g('<circle class="s n" r="21"/>', { 4: { x: p.x, y: p.y } });
       });
       s.section.dataset.wrong = s.wrong;
-      s.t('labelled by hand', 1210, 150, 'm e', 0, 4); s.g('<circle class="s n" r="16"/>', { 0: { x: 965, y: 141 }, 4: { o: 0 } });
+      s.t('labelled by hand', 1165, 150, 'm e', 0, 4); s.g('<circle class="s n" r="16"/>', { 0: { x: 1195, y: 141 }, 4: { o: 0 } });
     },
   });
 
   S.push({
-    tight: true, id: 'reinforcement-learning', title: 'Learn by trying, with rewards', steps: 4,
+    tight: true, at: ['Reinforcement'], next: 'Next: reinforcement learning', icon: Pic.robot, lead: 'The last type does not start from examples. It learns by acting.',
+    id: 'reinforcement-learning', title: 'Reinforcement learning: try, and get rewards', steps: 4,
     say: ['The robot must reach the treasure without hitting a mountain or the dragon.', 'At first it moves at random and makes mistakes.', 'Good moves earn rewards and bad moves cost points. After 30 tries it is still learning.', 'After 1,000 tries it has found a good path. Nobody showed it the way.'],
     notes: 'We use this mostly with robots and games. I want the robot to get there without hitting the mountain or the dragon. I let it move freely, at random. When it moves well I give it a reward, and when it moves badly I give it a punishment. In the end both become simple numbers. At first it bumps into things, but with rewards and punishments it learns which path is good. The learning here is real and runs in the browser, so you can press the buttons.',
     draw(s) {
@@ -269,7 +275,7 @@
   });
 
   S.push({
-    tight: true, id: 'learning-a-game', title: 'It learns from its own attempts', steps: 4,
+    tight: true, at: ['Reinforcement'], id: 'learning-a-game', title: 'Reinforcement learning: a game without a teacher', steps: 4,
     film: { id: 'y6x5z-H_zO4', title: 'Super Mario Bros played by a reinforcement learning neural network', ratio: 4 / 3 },
     say: ['The car copied a human driver. This player has no teacher, so its first tries fail.', 'After many tries it finds its own way, sometimes with risks a person would not take.', 'It ignores the coins, because the reward was only to stay alive and move forward.', 'A real one: a program that learned to play Super Mario Bros by reinforcement learning.'],
     notes: 'People hacked the game Super Mario and let the computer play it with reinforcement learning, first with random moves. Notice the difference from the car: the car model learned from a person, so it copies how that person drives. Here the program learns from its own experience, so it may do things you would not do, and it takes risks. It also does not collect the gold, because nobody put gold in the reward. The last step plays the video. It is 23 minutes long, so show a short part and press again to move on.',

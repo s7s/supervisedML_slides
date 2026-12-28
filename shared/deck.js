@@ -4,6 +4,7 @@
    - id     the slide's link: decks/01-introduction/#/<id>
    - steps  how many moments it has. Each clicker press plays the next one.
    - part   starts a new group in the slide menu
+   - at     [branch, leaf] inside its topic, for the map (see map.js, also for lead, icon, next, intro)
    - thumb  the moment shown in the slide menu, when the last one is not the best
    - tight  true when larger phone labels would collide, so they grow less
    - film   { id, title, ratio } plays a YouTube video as the last moment
@@ -84,7 +85,7 @@
   function scene(def) {
     const section = document.createElement('section');
     section.id = def.id;
-    if (def.tight) section.className = 'tight';
+    if (def.tight || def.map) section.className = def.map ? 'route' : 'tight';
     const title = document.createElement(def.big ? 'h1' : 'h2');
     title.textContent = def.title;
     const svg = document.createElementNS(NS, 'svg');
@@ -95,7 +96,7 @@
     section.append(title, svg, say, notes);
 
     const acts = [], pens = [], fns = [];
-    let raf = 0, loop = 0, tick = null;
+    let raf = 0, loop = 0, tick = null, arrive = null;
     const s = {
       svg, section, step: 0, say,
       /* A picture. keys = { step: { x, y, k: scale, r: rotation, o: opacity } }. Values carry on until changed. */
@@ -128,6 +129,8 @@
       },
       /* Runs fn(seconds) while the slide is on screen. */
       loop(fn) { tick = fn; },
+      /* Runs fn when the slide opens. */
+      arrive(fn) { arrive = fn; },
       point(e) { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return [p.x, p.y]; },
       drag(e, move) {
         let on = false;
@@ -166,6 +169,7 @@
         if (instant) { section.getBoundingClientRect(); section.classList.remove('snap'); }
       },
       enter() {
+        arrive?.();
         if (!tick) return;
         const t0 = performance.now();
         const go = (now) => { tick(Math.max(0, now - t0) / 1000); if (!still.matches) loop = requestAnimationFrame(go); };
@@ -196,7 +200,7 @@
   function slideMenu(scenes, flip) {
     const box = document.createElement('dialog'), open = document.createElement('button');
     box.className = 'menu'; box.setAttribute('aria-label', 'Slides');
-    box.innerHTML = `<p class="top"><a href="../../index.html">All lectures</a><button type="button" data-flip>Light or dark</button><button type="button" data-close>Close</button></p><ol>${scenes.map((d, i) => `${d.part ? `<li class="part">${d.part}</li>` : ''}<li><a href="#/${d.id}" data-i="${i}"><span data-thumb="${i}" aria-hidden="true" inert></span><b><span>${i + 1}</span> ${d.title}</b></a></li>`).join('')}</ol>`;
+    box.innerHTML = `<p class="top"><a href="../../index.html">All lectures</a><button type="button" data-flip>Light or dark</button><button type="button" data-close>Close</button></p><ol>${scenes.map((d, i) => `${d.part ? `<li class="part">${d.part}</li>` : ''}<li><a href="#/${d.id}" data-i="${i}"><span data-thumb="${i}" aria-hidden="true" inert></span><b><span>${i + 1}</span> ${d.menu || d.title}</b></a></li>`).join('')}</ol>`;
     Object.assign(open, { className: 'open', type: 'button' }); open.setAttribute('aria-label', 'Show all slides');
     document.body.append(open, box);
     let drawn = false;
@@ -279,6 +283,7 @@
   }
 
   function start(scenes) {
+    window.Maps?.add(scenes);
     const root = document.documentElement, slides = document.querySelector('.slides');
     const made = new Map(scenes.map((d) => { const m = scene(d); slides.append(m.section); return [m.section, m]; }));
     const theme = (t) => { root.dataset.mode = t; try { localStorage.setItem('ml-mode', t); } catch {} };

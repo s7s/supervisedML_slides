@@ -5,7 +5,8 @@
   const plot = { w: 1280, h: 720, l: 144, dot: 18, bleed: true, flood: 2000, lineInPlot: true, spread: 1.5, halo: true, gridStep: 5, gridCols: true, names: ['Day', 'Size'], glyph: () => env(19, 13) };
 
   S.push({
-    part: 'Bob’s emails', id: 'meet-bob', title: 'Bob’s next email: spam or ham?', steps: 4,
+    part: 'Bob’s emails', icon: Pic.mail(40, 28, 'b'), next: 'Next: Bob’s emails', lead: 'We know what learning means. Now we watch a machine do it.',
+    id: 'meet-bob', title: 'Bob’s next email: spam or ham?', steps: 4,
     say: ['It is Sunday, and Bob has sent an email. Is it spam or ham, meaning not spam? We may not open it.', 'Remember: look at his last ten emails. Four were spam.', 'Formulate: 40% of Bob’s emails are spam, so most are ham.', 'Predict: ham. This rule is right for only 6 of the 10. Can we do better?'],
     notes: 'Imagine a colleague called Bob who likes to joke, so some of his emails are spam. Ham just means not spam. I want to guess without reading the email. What do I need? Experience, which means old emails. In his last ten, four were spam. With only that information, all I can say is 40 percent spam, 60 percent ham, so I guess ham. To do better, I need more information about the emails.',
     draw(s) {
@@ -53,7 +54,7 @@
   });
 
   S.push({
-    id: 'try-the-next-email', title: 'Five rules fit the past perfectly. Which one do you trust?', steps: Emails.presets,
+    id: 'try-the-next-email', title: 'Choosing a model: which of five rules do you trust?', steps: Emails.presets,
     say: ['Drag the circled email. Click a rule to see its line.'],
     notes: 'These rules join the two features in different ways, and all five get ten out of ten on Bob’s old emails. On Sunday at 19 KB they agree. Click: at Sunday, 3 KB they split. Click again: Wednesday, 12 KB. So which model is the best? We cannot know from the old emails. We have to try them on emails they have not seen, and we will come back to this in lecture 3.',
     draw(s) {
@@ -83,7 +84,8 @@
   });
 
   S.push({
-    part: 'Data and labels', id: 'data-features-labels-predictions', title: 'Data, features, labels, predictions', steps: 4,
+    part: 'Data and labels', icon: Pic.house('a'), lead: 'A rule came out of the emails. Now we name the parts of the data.',
+    id: 'data-features-labels-predictions', title: 'Data, features, labels, predictions', steps: 4,
     say: ['Data is simply information. Here, everything in the table is data.', 'Features are the properties the model can use to predict.', 'The label is the value we try to predict. Here it is the price.', 'Predictions are the model’s guesses. We compare them with the labels.'],
     notes: 'Everything here is data. The label is the value we want to predict, which is the price. The first four columns, size, rooms, floors and age, are the features. The predictions are not in the table at first, because we have to train a model on this data. Once it has learned, the numbers it gives are the predictions, and we match them with the labels to see how close we are. The numbers are invented for this example.',
     draw(s) {

@@ -4,7 +4,9 @@
   const TRI = 'M0,-14L13,11H-13Z', SQ = 'M-11,-11H11V11H-11Z';
 
   S.push({
-    part: 'Two more ways to divide it', id: 'batch-or-online', title: 'Train once, or keep learning', steps: 4,
+    part: 'Two more ways to divide it', next: 'Next: two more ways to divide it', lead: 'We divided learning by what the data gives us. There are two more ways.',
+    icon: `<path class="s fa" d="M-38,-24Q30,-44 38,4Q24,42 -18,34Q-52,18 -38,-24Z"/><path class="solid-a" d="${TRI}"/>`,
+    id: 'batch-or-online', title: 'Batch or online learning: train once, or keep going', steps: 4,
     say: ['Batch learning: train on the data we have, then use the model as it is.', 'The world changes, but the model does not. To update it, we train again from the start.', 'Online learning: update the model a little each time new data arrives.', 'Mini-batches over a fixed dataset, as in most neural network training, are normally still offline.'],
     notes: 'This is another way to divide machine learning. In batch learning I train the model on the data I have. If I like it I use it, and if the data changes I must build it again. In online learning new data comes and the model keeps learning from it. This is good for systems that receive data as a flow and must adapt quickly. A decision tree cannot simply be adjusted: we build the tree again. Feeding a network in mini-batches looks similar, but if the dataset is fixed we normally call it offline.',
     draw(s) {
@@ -21,7 +23,7 @@
   });
 
   S.push({
-    id: 'instance-or-model', title: 'Keep the examples, or keep a model', steps: 4,
+    id: 'instance-or-model', title: 'Instance-based or model-based: what do we keep?', steps: 4,
     say: ['Triangles and squares, and one new point. Which is it?', 'Instance based: compare it with the stored examples. Two of the nearest three are triangles.', 'Model based: first turn the examples into a boundary. Inside is triangle, outside is square.', 'Afterwards we can throw the examples away. The boundary is all we keep.'],
     notes: 'In instance-based learning I always carry the whole dataset. I put the new point among the old ones and see what it is closest to. Here two triangles and one square are nearest, so it is a triangle. In model-based learning I train a model first, and I only need to keep that shape: whatever falls inside is a triangle, whatever falls outside is a square. In this course only K-nearest neighbours, in lecture 8, is instance based. The rest are model based.',
     draw(s) {
@@ -47,7 +49,9 @@
     ['A robot learns to walk by trying, falling and trying again.', ['Supervised', 'Reinforcement'], [1], 'It learns from the results of its own actions, not from labelled examples.'],
   ];
   S.push({
-    part: 'Review', id: 'check-yourself', title: 'Check yourself', steps: QUIZ.length,
+    part: 'Review', lead: 'That was the last new idea. Let us see what stays with us.',
+    icon: '<path class="s n sa" style="stroke-width:10" d="M-26,0L-8,20L28,-22"/>',
+    id: 'check-yourself', title: 'Quiz: check yourself', steps: QUIZ.length,
     notes: 'Let the room answer before you click a choice. The clicker moves to the next question. For the friends question both answers can be right, so ask people to explain why they picked theirs. That explanation matters more than the answer.',
     draw(s) {
       const box = s.html('<div class="fill" style="position:absolute;left:60px;top:150px;width:1120px"><p class="q" style="font-size:54px;line-height:1.15;font-weight:700;letter-spacing:-.025em;min-height:190px;text-wrap:balance"></p><p class="ctl" style="position:static;gap:60px;font-size:40px"><button type="button"></button><button type="button"></button></p><p class="f" aria-live="polite" style="margin-top:44px;font-size:32px;min-height:90px;max-width:1000px"></p></div>');
@@ -64,7 +68,7 @@
   });
 
   S.push({
-    tight: true, id: 'summary', title: 'What to take with you', steps: 6,
+    tight: true, id: 'summary', title: 'Summary: what to take with you', steps: 6,
     say: ['Machine learning is the part of AI that decides from data.', 'People and machines remember, formulate and predict.', 'Features go in, a prediction comes out, and the label tells us how close it was.', 'Supervised, unsupervised and reinforcement learning fit different problems.', 'Supervised learning predicts a category or a number.', 'Models also differ in when they learn, and in what they keep.'],
     notes: 'We said why I like to teach this way: hear the music first. Machine learning is a part of AI. Machines and people learn in the same way: remember, formulate, predict. Data can be labelled or unlabelled, and labels can be categorical or numerical. We saw the difference between data, labels, predictions and features, the three types of learning, and two more ways to divide them. Next time: linear regression.',
     draw(s) {

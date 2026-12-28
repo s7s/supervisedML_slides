@@ -119,6 +119,9 @@ svg.plot { touch-action: none; }
 .tall .reveal .slides > section:not([style*="display: none"]) { display: flex !important; flex-direction: column; padding: calc(48px + var(--spare) * .3) 36px 0; }
 .tall .reveal h1, .tall .reveal h2 { position: relative; left: auto; top: auto; order: 0; flex: none; min-height: 98px; text-wrap: balance; }
 .tall .reveal .slides section > svg { position: relative; order: 2; flex: none; width: 660px; height: auto; margin: -16px 0 -8px -46px; }
+.route svg text { fill: inherit !important; font-weight: inherit !important; } .route svg text.dim { fill: var(--dim) !important; }
+.tall .reveal .slides .route > svg { height: 722px; margin-top: 0; }
+.tall .reveal .route svg text { font-size: 32px; } .tall .reveal .route svg text.sm { font-size: 30px; }
 .tall .key { position: static; order: 1; margin-top: 12px; }
 .tall .eq { position: static; order: 3; min-height: 52px; margin-top: 14px; }
 .tall .reveal .say { position: static !important; order: 4; flex: none; display: block; min-height: 118px; margin-top: 26px; font-size: 32px; }

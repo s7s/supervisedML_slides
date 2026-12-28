@@ -4,7 +4,7 @@
   const arrow = (x1, y, x2) => `M${x1},${y}H${x2}m-14,-10l14,10l-14,10`;
 
   S.push({
-    part: 'What learning is', id: 'welcome', title: 'Supervised Machine Learning', big: true, steps: 2,
+    part: 'Welcome', intro: true, id: 'welcome', title: 'Supervised Machine Learning', big: true, steps: 2,
     say: ['Lecture 1: Introduction', 'Lecture 1: Introduction. By the end, you will know what this line is.'],
     notes: 'Welcome. This is the first session of the course. Click once and the machine finds a line between the two groups. Finding that line from examples is what the whole course is about.',
     draw(s) {
@@ -19,7 +19,7 @@
   });
 
   S.push({
-    tight: true, id: 'hear-it-first', title: 'Hear the music before you read the notes', steps: 4,
+    tight: true, id: 'hear-it-first', title: 'How we will learn: hear the music before the notes', steps: 4,
     say: ['Imagine day one of music lessons: “Memorise these symbols.” It would probably be your last day.', 'A better first day: hear something beautiful.', 'Now you want to know how it works, so the notation makes sense.', 'We do the same here: see why an algorithm is clever, then learn the maths that explains it.'],
     notes: 'If a music teacher starts with symbols to memorise, that is usually your last day. Machine learning often starts the same way, with pages of maths. I prefer to show you first how clever the algorithm is. Once you like it, we open it and take the maths that helps us understand how it works. You can press Play to hear the melody.',
     draw(s) {
@@ -69,7 +69,7 @@
   });
 
   S.push({
-    tight: true, id: 'course-map', title: 'Ten lectures, one path', steps: 4,
+    tight: true, id: 'course-map', title: 'Course plan: ten lectures, one path', steps: 4,
     say: ['We start today with what learning means.', 'Then we predict numbers, and meet the challenges that every model faces.', 'Then we predict categories, measure how good we are, and compare different kinds of model.', 'Finally we combine small models into a strong one, and do a full project.'],
     notes: 'You may have seen linear regression before, but we will use it to learn as much as we can. Polynomial regression and machine learning challenges is one of the most important lectures. From logistic regression on we work on classification. On the last day we combine small models into a big one and walk through a complete project with its code.',
     draw(s) {
@@ -82,7 +82,8 @@
   });
 
   S.push({
-    id: 'logic-or-experience', title: 'Two ways to make a decision', steps: 4,
+    part: 'What learning is', icon: Pic.cat, next: 'Today has six topics', lead: 'We start with the first one: what does it mean to learn?',
+    id: 'logic-or-experience', title: 'Machine learning: logic or experience?', steps: 4,
     say: ['I adopted a cat from the street. What should it eat, and how much?', 'I can use logic: it is small, so a small meal.', 'Or I can ask friends who have raised cats. They decide from experience.', 'A machine’s experience is called data. Deciding from data is machine learning.'],
     notes: 'About four years ago I found a cat in the street and took her home. It was my first cat, so I had two ways to decide what to feed her. I could use my own logic: she is small, so a small amount. Or I could show her photo to friends who already have cats and use their experience. When a computer decides based on experience, that is machine learning. We call it experience for people and data for machines.',
     draw(s) {
@@ -113,7 +114,7 @@
   });
 
   S.push({
-    tight: true, id: 'remember-formulate-predict', title: 'People and machines learn in the same three steps', steps: 6,
+    tight: true, id: 'remember-formulate-predict', title: 'How machines learn: the same three steps as people', steps: 6,
     say: ['You spend a week in a new city, and it rains every day.', 'You form a rule: it rains here most days.', 'So you predict rain tomorrow, and take an umbrella.', 'A machine starts the same way. It remembers old emails.', 'It looks for a rule that separates them. That rule is the model.', 'Then it predicts the next email. The difference is scale: it can study a million examples.'],
     notes: 'We are not inventing something new. We teach the machine the way people learn. You remember the week, you form a rule, and you dress for rain tomorrow. A child learning cat and dog does the same: we name every animal we meet, the child picks up what cats have in common, then names a cat never seen before. The machine follows the same three steps, but it can look at a million pictures in a short time.',
     draw(s) {
