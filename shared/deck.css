@@ -142,7 +142,7 @@ svg.plot { touch-action: none; }
 .tall .try .votes { position: static; z-index: 1; order: 5; flex: 1 0 auto; margin: 14px -400px -400px; padding: 14px 400px 400px; background: var(--ground); }
 .tall .try .votes button { min-height: 54px; font-size: 27px; }
 .tall .reveal .try .say { min-height: 0; margin-top: 0; font-size: 28px; }
-.tall section:has(.fill) > svg, .tall .filming > svg, .tall .filming > .ctl { display: none; }
+.tall section:has(.fill:not(.both)) > svg, .tall .filming > svg, .tall .filming > .ctl { display: none; }
 .tall .film { position: relative; left: auto; top: auto; order: 2; flex: none; width: 640px; height: calc(640px / var(--ratio)); margin: 20px -36px 0; transform: none; }
 .tall .site { --zoom: 1.5; height: 720px; } .tall .site button { left: 36px; min-height: 72px; font-size: 32px; } .tall .browsing .say { display: none; }
 .tall .fill { position: static !important; order: 3; width: auto !important; margin-top: 40px; }

@@ -14,7 +14,7 @@ window.Maps = (() => {
   const wrap = (t) => { let n = 13; while (n > 4 && fit(t, n - 1).length === fit(t, 13).length) n--; return fit(t, n); };
   const both = (t, split) => `<g class="m">${(split ? wrap(t) : [t]).map((l, i) => `<text class="m" y="${i * 34}">${l}</text>`).join('')}</g><text class="long">${t}</text>`;
   const tick = '<path class="s n" style="stroke:var(--ground);stroke-width:4" d="M-7,0L-2,6L8,-6"/>';
-  const next = (p) => p.next || 'Next: ' + (/^[A-Z]{2}/.test(p.name) ? p.name : p.name[0].toLowerCase() + p.name.slice(1));
+  const next = (p) => p.next || 'Next: ' + (/^[A-Z][A-Z-]/.test(p.name) ? p.name : p.name[0].toLowerCase() + p.name.slice(1));
   const NOTE = 'Stop here for a moment. Say in one sentence what we finished, then what comes next, and ask if anything is still unclear.';
   const at = (e, x, y, k = 1) => { e.style.transform = `translate(${x}px,${y}px) scale(${k})`; };
 
