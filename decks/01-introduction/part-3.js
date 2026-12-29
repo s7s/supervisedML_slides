@@ -234,26 +234,20 @@
   });
 
   S.push({
-    at: ['Unsupervised', 'Generative algorithms'], id: 'generative-algorithms', title: 'Generative algorithms: new data that looks real', steps: 4,
-    say: ['These points are real data.', 'The model learns where real points usually fall.', 'Then it creates new points in the same places. None of them existed before.', '“Generative” describes the output. Such models may learn with labels or without them.'],
-    notes: 'The last idea is to generate data that looks like the real data but does not exist. Some companies sell pictures of people who are not real, so you can use a face in an advertisement without needing the consent of a person or having legal problems. We list generative algorithms here with unsupervised learning, but some of them learn from labels. The word describes what comes out, not how it was supervised. Click the words Faces that do not exist to open the face generator in a window over the slide. Close the window to come back.',
+    at: ['Unsupervised', 'Generative algorithms'], id: 'generative-algorithms', title: 'Generative algorithms: new data that looks real', steps: 3,
+    say: ['These points are real data.', 'The model learns where real points usually fall.', 'Then it creates new points in the same places. None of them existed before.'],
+    notes: 'The last idea is to generate data that looks like the real data but does not exist. Some companies sell pictures of people who are not real, so you can use a face in an advertisement without needing the consent of a person or having legal problems. If a student asks: some generative models also learn from labels, and then you can ask for a cat and get a new cat. Click the words Faces that do not exist to open the face generator in a window over the slide. Close the window to come back.',
     draw(s) {
       const make = (r) => { const t = Math.PI * (1.12 + r() * .76), k = 1 + Deck.normal(r) * .07; return { x: 640 + Math.cos(t) * 400 * k, y: 660 + Math.sin(t) * 420 * k }; };
-      s.pen('M268,505A400,420 0 0 1 1012,505', 1, 'sc', 3); s.svg.lastElementChild.setAttribute('style', 'stroke:var(--cf);stroke-width:110;stroke-linecap:round');
-      const r = Deck.random(2); for (let i = 0; i < 46; i++) s.g('<circle class="solid-a" r="10"/>', { 0: make(r), 2: { o: .35 }, 3: { o: 0 } });
-      const layer = s.g('', { 2: {}, 3: { o: 0 } }), q = Deck.random(77);
+      s.pen('M268,505A400,420 0 0 1 1012,505', 1, 'sc'); s.svg.lastElementChild.setAttribute('style', 'stroke:var(--cf);stroke-width:110;stroke-linecap:round');
+      const r = Deck.random(2); for (let i = 0; i < 46; i++) s.g('<circle class="solid-a" r="10"/>', { 0: make(r), 2: { o: .35 } });
+      const layer = s.g('', { 2: {} }), q = Deck.random(77);
       const more = (n) => { for (let i = 0; i < n; i++) { const p = make(q); layer.insertAdjacentHTML('beforeend', `<path class="s c" d="${MARK[3]}" transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) scale(1.1)"/>`); } while (layer.children.length > 160) layer.firstElementChild.remove(); };
       more(24);
       const ctl = s.html('<p class="ctl" style="right:60px;top:116px"><button type="button">Generate 10 more</button><a href="https://generated.photos/face-generator" target="_blank" rel="noopener" data-window>Faces that do not exist</a></p>');
       ctl.querySelector('button').addEventListener('click', () => more(10));
-      s.on((n) => { ctl.style.visibility = n >= 2 ? '' : 'hidden'; ctl.firstElementChild.style.display = n > 2 ? 'none' : ''; });
-      s.g('<circle class="solid-a" r="10"/><text x="24" y="9">real</text>', { 0: { x: 560, y: 480 }, 3: { o: 0 } }); s.g(`<path class="s c" d="${MARK[3]}"/><text x="24" y="9">generated</text>`, { 2: { x: 560, y: 530 }, 3: { o: 0 } });
-      [['Without labels', 275, ['', '', ''], 'any animal'], ['With labels', 470, ['cat', 'dog', 'cat'], 'ask for a “cat”']].forEach(([t, y, names, ask], j) => {
-        s.t(t, 60, y + 10, 'bold', 3);
-        ['cat', 'dog', 'cat'].forEach((k, i) => s.g(`${Pic[k]}<text class="m bold" y="72">${names[i]}</text>`, { 3: { x: 390 + i * 150, y, k: 1.1 } }, { d: j * 400 + i * 80 }));
-        s.pen(arrow(790, y, 970), 3); s.t(ask, 875, y - 26, 'm', 3);
-        s.g(`<circle class="s c" r="62"/>${j ? Pic.cat : Pic.dog}<text class="m bold tc" y="92">new</text>`, { 3: { x: 1070, y } }, { d: 400 + j * 400 });
-      });
+      s.on((n) => { ctl.style.visibility = n >= 2 ? '' : 'hidden'; });
+      s.g('<circle class="solid-a" r="10"/><text x="24" y="9">real</text>', { 0: { x: 560, y: 480 } }); s.g(`<path class="s c" d="${MARK[3]}"/><text x="24" y="9">generated</text>`, { 2: { x: 560, y: 530 } });
     },
   });
 
