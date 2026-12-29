@@ -211,11 +211,14 @@
 
   /* The hidden list of slides. Opens with the corner button or M, closes with Esc or a click outside. */
   function slideMenu(scenes, flip) {
-    const box = document.createElement('dialog'), open = document.createElement('button');
+    const box = document.createElement('dialog'), open = document.createElement('button'), home = document.createElement('a');
     box.className = 'menu'; box.setAttribute('aria-label', 'Slides');
-    box.innerHTML = `<p class="top"><a href="../../index.html">All lectures</a><button type="button" data-flip>Light or dark</button><button type="button" data-close>Close</button></p><ol>${scenes.map((d, i) => `${d.part ? `<li class="part">${d.part}</li>` : ''}<li><a href="#/${d.id}" data-i="${i}"><span data-thumb="${i}" aria-hidden="true" inert></span><b><span>${i + 1}</span> ${d.menu || d.title}</b></a></li>`).join('')}</ol>`;
+    box.innerHTML = `<p class="top"><a href="../../index.html">Main page</a><button type="button" data-flip>Light or dark</button><button type="button" data-close>Close</button></p><ol>${scenes.map((d, i) => `${d.part ? `<li class="part">${d.part}</li>` : ''}<li><a href="#/${d.id}" data-i="${i}"><span data-thumb="${i}" aria-hidden="true" inert></span><b><span>${i + 1}</span> ${d.menu || d.title}</b></a></li>`).join('')}</ol>`;
     Object.assign(open, { className: 'open', type: 'button' }); open.setAttribute('aria-label', 'Show all slides');
-    document.body.append(open, box);
+    // A house beside the menu button: the way back to the main page.
+    Object.assign(home, { className: 'home', href: '../../index.html', title: 'Main page', innerHTML: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3,11.5L12,4L21,11.5M5.500,10V20H18.500V10M10,20V14H14V20"/></svg>' });
+    home.setAttribute('aria-label', 'Main page');
+    document.body.append(home, open, box);
     let drawn = false;
     const links = [...box.querySelectorAll('[data-i]')];
     document.addEventListener('fullscreenchange', () => {
