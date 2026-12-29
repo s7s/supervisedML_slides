@@ -42,7 +42,7 @@ text.m { text-anchor: middle; } text.e { text-anchor: end; }
 .ctl { position: absolute; z-index: 2; display: flex; gap: 26px; align-items: baseline; font-size: 26px; }
 .ctl button { min-height: 46px; padding: 0 2px; border: 0; border-bottom: 3px solid var(--line); background: none; font-weight: 700; }
 .ctl button[aria-pressed="true"] { border-color: var(--a); color: var(--a); }
-@media (hover: hover) { .ctl button:hover { border-color: var(--a); color: var(--a); } }
+.mouse .ctl button:not([aria-pressed="true"]):hover { border-color: var(--ink); } /* never the colour of a chosen button; deck.js sets .mouse, because touch leaves :hover behind */
 .grab { cursor: grab; touch-action: none; } .grab:active { cursor: grabbing; }
 
 /* The email plot (shared/emails.js) */

@@ -273,6 +273,15 @@
       document.body.append(tip); setTimeout(() => tip.remove(), 4000);
     }
     addEventListener('pointerdown', (e) => { finger = e.pointerType === 'touch'; from = [e.clientX, e.clientY]; }, true);
+    // After a tap, browsers keep :hover on the button, and send one mouse event from where the cursor already was.
+    // So hover styles (.mouse in deck.css) are only for a mouse that really moves.
+    let spot = null;
+    for (const t of ['pointerdown', 'pointermove']) addEventListener(t, (e) => {
+      const list = document.documentElement.classList;
+      if (e.pointerType !== 'mouse') return list.remove('mouse');
+      if (spot && (spot[0] !== e.clientX || spot[1] !== e.clientY)) list.add('mouse');
+      spot = [e.clientX, e.clientY];
+    }, true);
     document.querySelector('.reveal').addEventListener('click', (e) => {
       if (!finger || e.target.closest('a, button, input, label, [data-prevent-swipe]') || Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 12) return;
       e.clientX < innerWidth / 4 ? Reveal.prev() : Reveal.next();
