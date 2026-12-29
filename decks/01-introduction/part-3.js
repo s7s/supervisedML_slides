@@ -142,16 +142,16 @@
   });
 
   S.push({
-    tight: true, at: ['Unsupervised', 'Dimensionality reduction'], id: 'fewer-features', title: 'Dimensionality reduction: use fewer features', steps: 5,
-    say: ['Five features describe a house.', 'Many of them say the same thing, so two can carry most of the story.', 'Fewer features also help us see. Here is data with three features.', 'Squeeze it to two, and we can draw it on a flat page.', 'Points that stay neighbours tell us something. Gaps between groups can mislead: these two were far apart in depth.'],
-    notes: 'This is dimensionality reduction. Size, bedrooms and bathrooms can become one general size; crime rate and distance to school can become neighbourhood quality. Usually the new features have no clear name. It helps with visualization: a neural network may give 1024 numbers for each picture, and nobody can draw 1024 axes, so we reduce them to two. If similar pictures land together, that is a good sign. But it is not proof, because these plots can distort the distances between groups.',
+    tight: true, at: ['Unsupervised', 'Dimensionality reduction'], id: 'fewer-features', title: 'Dimensionality reduction: use fewer features', steps: 4,
+    say: ['Five features describe a house.', 'Many of them say the same thing, so two can carry most of the story.', 'Fewer features also help us see. Here is data with three features.', 'Squeeze it to two, and we can draw it on a flat page.'],
+    notes: 'This is dimensionality reduction. Size, bedrooms and bathrooms can become one general size; crime rate and distance to school can become neighbourhood quality. Usually the new features have no clear name. It helps with visualization: a neural network may give 1024 numbers for each picture, and nobody can draw 1024 axes, so we reduce them to two. The next slide shows an example.',
     draw(s) {
       [['Size', 0], ['Bedrooms', 0], ['Bathrooms', 0], ['Crime rate', 1], ['Distance to school', 1]].forEach(([t, g], i) => s.g(`<text class="lg m">${t}</text>`, { 0: { x: 330, y: 180 + i * 90 }, 1: { x: 800, y: g ? 495 : 270, k: .4, o: 0 } }, { d: i * 60 }));
       s.pen('M470,270H690m-14,-10l14,10l-14,10', 1, 'sa', 2); s.pen('M530,490H690m-14,-10l14,10l-14,10', 1, 'sb', 2);
       [['Size', 0], ['Bedrooms', 0], ['Bathrooms', 0], ['Crime rate', 1], ['Distance to school', 1]].forEach(([t, g], i) => s.t(t, 330, (g ? 470 + (i - 3) * 50 : 220 + i * 50), 'm dim', 1, 2));
       s.t('General size', 920, 280, 'lg m ta', 1, 2); s.t('Neighbourhood', 920, 505, 'lg m tb', 1, 2);
       const r = Deck.random(5), three = (c) => Deck.normal(r) * 26 + c, P = [];
-      [[-190, 60, 0], [120, -55, 210], [165, -20, -210]].forEach(([x, y, z], g) => { for (let i = 0; i < 26; i++) P.push({ g, x: three(x), y: three(y), z: three(z) }); });
+      [[-180, 45, 0], [10, -80, 120], [175, 40, -120]].forEach(([x, y, z], g) => { for (let i = 0; i < 26; i++) P.push({ g, x: three(x), y: three(y), z: three(z) }); });
       const box = s.g('', { 2: { x: 640, y: 360 } }), NSV = 'http://www.w3.org/2000/svg';
       const axes = box.appendChild(document.createElementNS(NSV, 'path')); axes.setAttribute('class', 's n sl');
       const dots = P.map((p) => { const e = document.createElementNS(NSV, 'path'); e.setAttribute('d', MARK[p.g]); e.setAttribute('class', HUE[p.g]); e.style.transition = 'none'; box.append(e); return e; });
@@ -165,8 +165,6 @@
       };
       s.loop((t) => { if (flat < 1) turn += Math.min(.05, t - last) * .35; last = t; if (s.step >= 2) draw(); });
       s.on((n, instant) => { const from = flat, to = n >= 3 ? 1 : 0; last = 0; s.tween(1400, (q) => { flat = from + (to - from) * q; draw(); }, instant || n < 2); });
-      s.g('<ellipse class="s n" rx="150" ry="112" style="stroke-dasharray:4 10"/>', { 4: { x: 832, y: 308 } });
-      s.t('far apart in 3D', 1010, 260, 'bold', 4);
     },
   });
 
