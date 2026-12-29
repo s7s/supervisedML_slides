@@ -261,7 +261,7 @@
     };
   }
 
-  /* The corner buttons stay hidden. They show while the mouse moves, and on a touch screen after a pinch in or a tap in their corner. */
+  /* The corner buttons stay hidden. They show while the mouse moves, and on a touch screen after a swipe up or down, a pinch in or a tap in their corner. */
   let hide = 0;
   const wake = (ms) => { const list = document.documentElement.classList; list.add('awake'); clearTimeout(hide); hide = setTimeout(() => list.remove('awake'), ms); };
 
@@ -269,17 +269,18 @@
   function touch() {
     let finger = false, from = [0, 0];
     if (matchMedia('(pointer: coarse)').matches) {
-      const tip = Object.assign(document.createElement('p'), { className: 'tip', textContent: innerWidth < innerHeight && !document.fullscreenEnabled ? 'Tap or swipe to move. Pinch in for the menu. Turn the phone for a bigger picture.' : 'Tap or swipe to move. Pinch in for the menu.' });
+      const tip = Object.assign(document.createElement('p'), { className: 'tip', textContent: innerWidth < innerHeight && !document.fullscreenEnabled ? 'Tap or swipe to move. Swipe up or pinch in for the menu. Turn the phone for a bigger picture.' : 'Tap or swipe to move. Swipe up or pinch in for the menu.' });
       document.body.append(tip); setTimeout(() => tip.remove(), 4000); wake(4000);
       // Pinch in: two fingers come closer. Not while the page is zoomed, because then it means zooming back out.
       const gap = (e) => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-      let two = false, wide = 0;
+      let two = false, wide = 0, down = null;
+      const upright = (t) => down && Math.abs(t.clientY - down[1]) > Math.abs(t.clientX - down[0]);
       addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && !e.isPrimary) two = true; }, true);
-      addEventListener('touchstart', (e) => { two = e.touches.length > 1; wide = e.touches.length === 2 && !document.querySelector('.menu[open]') && (window.visualViewport?.scale ?? 1) < 1.05 ? gap(e) : 0; }, { capture: true, passive: true });
+      addEventListener('touchstart', (e) => { two = e.touches.length > 1; down = !two && !e.target.closest?.('.menu, [data-prevent-swipe]') ? [e.touches[0].clientX, e.touches[0].clientY] : null; wide = e.touches.length === 2 && !document.querySelector('.menu[open]') && (window.visualViewport?.scale ?? 1) < 1.05 ? gap(e) : 0; }, { capture: true, passive: true });
       addEventListener('touchmove', (e) => { if (wide && e.touches.length === 2 && gap(e) < wide - 30) { wide = 0; wake(4000); } }, { capture: true, passive: true });
-      for (const type of ['touchend', 'touchcancel']) addEventListener(type, (e) => { if (!e.touches.length) two = false; }, { capture: true, passive: true });
-      // Two fingers must not count as a swipe for reveal.js.
-      for (const type of ['pointermove', 'touchmove']) addEventListener(type, (e) => { if (two) e.stopPropagation(); }, { capture: true, passive: true });
+      for (const type of ['touchend', 'touchcancel']) addEventListener(type, (e) => { const t = e.changedTouches[0]; if (type === 'touchend' && upright(t) && Math.abs(t.clientY - down[1]) > 40) wake(4000); down = null; if (!e.touches.length) two = false; }, { capture: true, passive: true });
+      // For reveal.js, two fingers or a swipe up or down must not move the slide.
+      for (const type of ['pointermove', 'touchmove']) addEventListener(type, (e) => { if (two || (e.pointerType !== 'mouse' && upright(e.touches?.[0] || e))) e.stopPropagation(); }, { capture: true, passive: true });
     }
     addEventListener('pointerdown', (e) => { finger = e.pointerType === 'touch'; from = [e.clientX, e.clientY]; }, true);
     // After a tap, browsers keep :hover on the button, and send one mouse event from where the cursor already was.
