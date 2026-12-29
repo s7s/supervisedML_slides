@@ -260,8 +260,8 @@
   S.push({
     at: ['Semi-supervised'], next: 'Next: semi-supervised learning', lead: 'What if only a few examples have labels?',
     icon: '<circle class="solid-a" cx="-26" cy="-16" r="10"/><rect class="solid-b" x="16" y="8" width="20" height="20"/><circle class="none" cx="-4" cy="-28" r="9"/><circle class="none" cx="-8" cy="0" r="9"/><circle class="none" cx="12" cy="-10" r="9"/><circle class="none" cx="36" cy="-10" r="9"/>',
-    id: 'partly-labelled-data', title: 'Semi-supervised learning: a few labels go far', steps: 5,
-    say: ['Labelling everything is slow and expensive, so we label only a few points.', 'Train on those few, predict the rest, and keep only the predictions the model is confident about.', 'Those predictions become labels. Train again, and repeat.', 'Now every point has a label.', 'Confident is not the same as correct. The circled points are wrong, and their mistakes spread.'],
+    id: 'partly-labelled-data', title: 'Semi-supervised learning: a few labels go far', steps: 4,
+    say: ['Labelling everything is slow and expensive, so we label only a few points.', 'Train on those few, predict the rest, and keep only the predictions the model is confident about.', 'Those predictions become labels. Train again, and repeat.', 'Now every point has a label.'],
     notes: 'This is semi-supervised learning, between supervised and unsupervised. One way is to cluster the data first and then name each cluster. Another way is self-training. Annotation costs time and money, so we annotate a small part, train a model, and try it on the rest. We keep the predictions with high confidence as labels, add them to the training data, and repeat. We cannot say high accuracy, because unlabelled data has no answers to check against.',
     draw(s) {
       const r = Deck.random(1), pts = [];
@@ -276,15 +276,12 @@
         const left = near.filter(Boolean).map((n) => n[0]).sort((a, b) => a - b), cut = round >= 3 ? Math.max(62, left[0]) : left[Math.floor(left.length * .38)];
         near.forEach((n, i) => { if (n && n[0] <= cut) { own[i] = n[1]; when[i] = Math.min(3, round); } });
       }
-      s.wrong = pts.filter((p, i) => p.g !== own[i]).length;
       pts.forEach((p, i) => {
         const e = s.g(`<path class="none" d="${MARK[0]}"/>`, { 0: { x: p.x, y: p.y } }, { d: 0 }).firstElementChild;
         s.on((n) => { const k = n >= when[i] ? own[i] : -1; e.setAttribute('class', k < 0 ? 'none' : HUE[k]); e.setAttribute('d', MARK[k < 0 ? 0 : k]); });
-        if (!when[i]) s.g('<circle class="s n" r="22"/>', { 0: { x: p.x, y: p.y }, 4: { o: 0 } });
-        if (p.g !== own[i]) s.g('<circle class="s n" r="21"/>', { 4: { x: p.x, y: p.y } });
+        if (!when[i]) s.g('<circle class="s n" r="22"/>', { 0: { x: p.x, y: p.y } });
       });
-      s.section.dataset.wrong = s.wrong;
-      s.t('labelled by hand', 1165, 150, 'm e', 0, 4); s.g('<circle class="s n" r="16"/>', { 0: { x: 1195, y: 141 }, 4: { o: 0 } });
+      s.t('labelled by hand', 1165, 150, 'm e'); s.g('<circle class="s n" r="16"/>', { 0: { x: 1195, y: 141 } });
     },
   });
 
