@@ -35,7 +35,8 @@ body, body.reveal-viewport { margin: 0; background: var(--ground); color: var(--
 .solid-a { fill: var(--a); stroke: var(--ground); stroke-width: 2; } .solid-b { fill: var(--b); stroke: var(--ground); stroke-width: 2; } .solid-c { fill: var(--c); stroke: var(--ground); stroke-width: 2; }
 .none { fill: var(--dim); stroke: var(--ground); stroke-width: 2; }
 .dash { stroke-dasharray: 3 9; }
-.reveal svg text { font: 500 28px var(--body); fill: var(--ink); }
+/* geometricPrecision: otherwise Chrome sometimes paints this text at its old size after the page is scaled or a phone is turned. */
+.reveal svg text { font: 500 28px var(--body); fill: var(--ink); text-rendering: geometricPrecision; }
 .reveal svg text.sm { font-size: 24px; } .reveal svg text.lg { font-size: 44px; font-weight: 700; letter-spacing: -.02em; } .reveal svg text.xl { font-size: 92px; font-weight: 700; letter-spacing: -.035em; }
 .reveal svg text.bold { font-weight: 700; } .reveal svg text.dim { fill: var(--dim); } .reveal svg text.ta { fill: var(--a); } .reveal svg text.tb { fill: var(--b); } .reveal svg text.tc { fill: var(--c); }
 text.m { text-anchor: middle; } text.e { text-anchor: end; }
@@ -123,7 +124,7 @@ svg.plot { touch-action: none; }
 .tip { position: fixed; left: 50%; bottom: 20px; z-index: 30; margin: 0; padding: 8px 16px; border-radius: 18px; background: var(--ink); color: var(--ground); font: 500 16px/1.3 var(--body); width: max-content; max-width: 250px; text-align: center; pointer-events: none; animation: tip 4s both; }
 @keyframes tip { 0%, 100% { opacity: 0; } 12%, 85% { opacity: 1; } }
 .tip { transform: translateX(-50%); }
-@media (pointer: coarse) { .reveal { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; } .open, .home { opacity: .75; } .home { right: 14px; bottom: 62px; } .reveal ~ .theme { display: none; } }
+@media (pointer: coarse) { .reveal { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; } .open, .home { pointer-events: none; transition: opacity .25s; } .awake .open, .awake .home { opacity: .75; pointer-events: auto; } .home { right: 14px; bottom: 62px; } .reveal ~ .theme { display: none; } }
 
 /* A phone held upright: 640 units wide, everything under each other, larger labels in the pictures. */
 .tall .reveal .slides > section:not([style*="display: none"]) { display: flex !important; flex-direction: column; padding: calc(48px + var(--spare) * .3) 36px 0; }

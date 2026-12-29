@@ -242,13 +242,6 @@
       else if (e.target.closest('[data-flip]')) flip();
       else if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); box.close(); Reveal.slide(+a.dataset.i, 0, -1); }
     });
-    // The corner buttons show only while the mouse moves.
-    let hide = 0;
-    addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse') return;
-      document.documentElement.classList.add('awake'); clearTimeout(hide);
-      hide = setTimeout(() => document.documentElement.classList.remove('awake'), 1800);
-    });
     return {
       /* Returns true when the menu used the key. */
       keys(e) {
@@ -268,12 +261,21 @@
     };
   }
 
+  /* The corner buttons stay hidden. They show while the mouse moves, and on a touch screen after a swipe up or down or a tap in their corner. */
+  let hide = 0;
+  const wake = (ms) => { const list = document.documentElement.classList; list.add('awake'); clearTimeout(hide); hide = setTimeout(() => list.remove('awake'), ms); };
+
   /* On a touch screen, a tap moves on and a tap on the left quarter goes back. reveal.js handles swipes. */
   function touch() {
     let finger = false, from = [0, 0];
     if (matchMedia('(pointer: coarse)').matches) {
-      const tip = Object.assign(document.createElement('p'), { className: 'tip', textContent: innerWidth < innerHeight && !document.fullscreenEnabled ? 'Tap or swipe to move. Turn the phone for a bigger picture.' : 'Tap or swipe to move' });
-      document.body.append(tip); setTimeout(() => tip.remove(), 4000);
+      const tip = Object.assign(document.createElement('p'), { className: 'tip', textContent: innerWidth < innerHeight && !document.fullscreenEnabled ? 'Tap or swipe to move. Swipe up for the menu. Turn the phone for a bigger picture.' : 'Tap or swipe to move. Swipe up for the menu.' });
+      document.body.append(tip); setTimeout(() => tip.remove(), 4000); wake(4000);
+      let down = null;
+      addEventListener('touchstart', (e) => { down = e.touches.length === 1 && !e.target.closest?.('.menu, [data-prevent-swipe]') ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { capture: true, passive: true });
+      addEventListener('touchend', (e) => { const t = e.changedTouches[0]; if (down && Math.abs(t.clientY - down[1]) > 40 && Math.abs(t.clientY - down[1]) > 1.5 * Math.abs(t.clientX - down[0])) wake(4000); down = null; }, { capture: true, passive: true });
+      // reveal.js would also move the slide on a swipe up or down.
+      for (const type of ['pointermove', 'touchmove']) addEventListener(type, (e) => { const t = e.touches?.[0] || e; if (down && e.pointerType !== 'mouse' && Math.abs(t.clientY - down[1]) > Math.abs(t.clientX - down[0])) e.stopPropagation(); }, { capture: true, passive: true });
     }
     addEventListener('pointerdown', (e) => { finger = e.pointerType === 'touch'; from = [e.clientX, e.clientY]; }, true);
     // After a tap, browsers keep :hover on the button, and send one mouse event from where the cursor already was.
@@ -282,11 +284,12 @@
     for (const t of ['pointerdown', 'pointermove']) addEventListener(t, (e) => {
       const list = document.documentElement.classList;
       if (e.pointerType !== 'mouse') return list.remove('mouse');
-      if (spot && (spot[0] !== e.clientX || spot[1] !== e.clientY)) list.add('mouse');
+      if (spot && (spot[0] !== e.clientX || spot[1] !== e.clientY)) { list.add('mouse'); wake(1800); }
       spot = [e.clientX, e.clientY];
     }, true);
     document.querySelector('.reveal').addEventListener('click', (e) => {
       if (!finger || e.target.closest('a, button, input, label, [data-prevent-swipe]') || Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 12) return;
+      if (e.clientX > innerWidth - 70 && e.clientY > innerHeight - 120 && !document.documentElement.classList.contains('awake')) return wake(4000);
       e.clientX < innerWidth / 4 ? Reveal.prev() : Reveal.next();
     });
   }
