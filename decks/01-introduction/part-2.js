@@ -60,7 +60,7 @@
     draw(s) {
       s.svg.classList.add('plot'); s.svg.removeAttribute('aria-hidden'); s.svg.dataset.preventSwipe = ''; s.section.classList.add('try'); s.svg.setAttribute('role', 'img'); s.svg.setAttribute('aria-label', 'Drag the new email, or use the arrow keys, to change its day and size');
       s.html('<div class="votes" data-prevent-swipe><p class="now" data-now></p><p class="tally" data-tally aria-live="polite"></p><ul data-rules></ul></div>');
-      s.on(Emails.demo(s.section, { ...plot, r: 450, t: 122, b: 132, dur: 750, fade: true }));
+      s.on(Emails.demo(s.section, { ...plot, r: 450, t: 122, b: 132, dur: 750, bleed: false }));
     },
   });
 

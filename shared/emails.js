@@ -40,14 +40,8 @@
     const defs = el('defs', {}, svg), inner = { x: X(-0.5), y: Y(MAX), width: X(6.5) - X(-0.5), height: Y(0) - Y(MAX) };
     el('rect', box, el('clipPath', { id }, defs));
     el('rect', o.lineInPlot ? inner : box, el('clipPath', { id: id + 'l' }, defs)); // where lines may be drawn
-    if (o.fade) { // colour dissolves past the right edge of the plot, leaving clear space for text
-      const g = el('linearGradient', { id: id + 'g', gradientUnits: 'userSpaceOnUse', x1: X(6.5), x2: X(6.5) + 34, y1: 0, y2: 0 }, defs);
-      el('stop', { offset: 0, 'stop-color': '#fff' }, g); el('stop', { offset: 1, 'stop-color': '#000' }, g);
-      el('rect', { ...box, fill: `url(#${id}g)` }, el('mask', { id: id + 'm', maskUnits: 'userSpaceOnUse', ...box }, defs));
-    }
 
     const fields = el('g', { 'clip-path': `url(#${id})` }, svg);
-    if (o.fade) fields.setAttribute('mask', `url(#${id}m)`);
     const hamField = el('path', { class: 'field ham' }, fields);
     const spamField = el('path', { class: 'field spam' }, fields);
     const grid = el('g', { class: 'grid' }, svg);
