@@ -8,6 +8,8 @@
 <script src="shared/theme.js"></script>
 <link rel="stylesheet" href="shared/deck.css">
 <style>
+html[data-mode="light"] { --card: #fff; } html[data-mode="dark"] { --card: #172530; }
+.decks svg { --ground: var(--card); }
 body { overflow: auto; font: 500 20px/1.4 var(--body); }
 main { max-width: 1240px; margin: 0 auto; padding: 40px 32px 96px; }
 .first { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 32px; align-items: center; margin-bottom: 48px; }
@@ -20,12 +22,10 @@ svg .s { stroke-width: 2.6; }
 .cut { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; transform-origin: 300px 190px; animation: fit 3.4s cubic-bezier(.6, 0, .2, 1) .3s both; }
 /* The line tries a few positions, then settles between the two classes. */
 @keyframes fit { 0% { transform: rotate(62deg); } 30%, 38% { transform: rotate(-34deg); } 66%, 74% { transform: rotate(16deg); } 100% { transform: none; } }
-.decks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 48px 34px; margin: 0; padding: 0; list-style: none; }
-.decks a { display: flex; flex-direction: column; height: 100%; color: var(--ink); text-decoration: none; }
-.go { margin-top: auto; padding-top: 12px; font-size: 19px; font-weight: 700; color: var(--a); }
-.go span { display: inline-block; padding-bottom: 3px; border-bottom: 3px solid var(--a); }
-.go svg { display: inline-block; width: 20px; height: 14px; margin-left: 8px; } .go path { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.decks svg { transition: transform .35s cubic-bezier(.2, .7, .2, 1); } .decks a:active svg { transform: scale(.96); }
+.decks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 26px 20px; margin: 0; padding: 0; list-style: none; }
+/* Each lecture is one card, so it is clear that all of it can be pressed. */
+.decks a { display: block; height: 100%; padding: 18px 18px 20px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); box-shadow: 0 3px 0 var(--line); color: var(--ink); text-decoration: none; transition: transform .18s, box-shadow .18s, border-color .18s; }
+.decks a:active { transform: translateY(3px); box-shadow: 0 0 0 var(--a); border-color: var(--a); }
 .decks h2 { margin: 14px 0 4px; font-size: 22px; line-height: 1.15; letter-spacing: -.02em; }
 .decks h2 span { color: var(--dim); font-weight: 500; }
 .decks p { margin: 0; font-size: 18px; line-height: 1.3; text-wrap: balance; color: var(--dim); }
@@ -33,16 +33,16 @@ svg .s { stroke-width: 2.6; }
 .how b { color: var(--ink); }
 a:focus-visible { outline: 3px solid var(--a); outline-offset: 6px; }
 .theme { opacity: 1; }
-@media (hover: hover) { .decks a:hover h2 { color: var(--a); } .decks a:hover > svg { transform: scale(1.06); } .decks a:hover .go svg { transform: translateX(6px); } }
-@media (max-width: 1080px) { .decks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 44px; } .decks h2 { font-size: 26px; } }
+@media (hover: hover) { .decks a:hover:not(:active) { transform: translateY(-5px); border-color: var(--a); box-shadow: 0 8px 0 var(--a); } .decks a:hover h2 { color: var(--a); } }
+@media (max-width: 1080px) { .decks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; } .decks h2 { font-size: 26px; } }
 @media (max-width: 760px) {
   main { padding: 32px 20px 88px; }
   .first { grid-template-columns: minmax(0, 1fr); gap: 20px; margin-bottom: 44px; } .hero { justify-self: start; }
-  .decks { grid-template-columns: minmax(0, 1fr); gap: 30px; }
-  .decks a { display: grid; grid-template-columns: 128px minmax(0, 1fr); column-gap: 18px; align-items: center; }
-  .decks a > svg { grid-row: 1 / 4; } .go { padding-top: 6px; font-size: 17px; } .decks h2 { margin: 0 0 3px; align-self: end; font-size: 22px; } .decks p { align-self: start; font-size: 17px; line-height: 1.3; }
+  .decks { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .decks a { display: grid; grid-template-columns: 108px minmax(0, 1fr); column-gap: 16px; align-items: center; padding: 14px; }
+  .decks a > svg { grid-row: 1 / 3; } .decks h2 { margin: 0 0 3px; align-self: end; font-size: 22px; } .decks p { align-self: start; font-size: 17px; line-height: 1.3; }
 }
-@media (prefers-reduced-motion: reduce) { .cut { animation: none; } .decks svg { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .cut { animation: none; } .decks a { transition: none; } }
 </style>
 </head>
 <body>
@@ -91,7 +91,7 @@ const decks = [
   ['Ensemble Learning', '09-ensemble-learning', 'Many weak models together make a strong one', [56, 160, 264].map((x) => at(x, 62, tree(14), .62) + line(`M${x},108L${160 + (x - 160) * .16},138`)).join('') + `<circle class="s a" cx="160" cy="154" r="15"/>`],
   ['ML in Practice', '10-ml-in-practice', 'A full project from raw data to launch, on the Titanic', `<path class="s" d="M88,84h144v26h-144z"/>` + [97, 130, 163, 196].map((x) => `<path class="s b" d="M${x},84l4,-46h16l3,46z"/>`).join('') + `<path class="s a" d="M34,110H292L262,152H62Z"/>` + [92, 126, 160, 194, 228].map((x) => `<circle class="s" cx="${x}" cy="129" r="6"/>`).join('') + line('M14,160q18,-12 36,0t36,0 36,0 36,0 36,0 36,0 36,0 36,0', 'sa')],
 ];
-document.querySelector('.decks').innerHTML = decks.map(([t, u, about, pic], i) => `<li><a href="decks/${u}/index.html"><svg viewBox="0 0 320 180" aria-hidden="true">${pic}</svg><h2><span>${i + 1}.</span> ${t}</h2><p>${about}</p><div class="go"><span>Open lecture<svg viewBox="0 0 20 14" aria-hidden="true"><path d="M2,7H18M12,1.500L18,7L12,12.500"/></svg></span></div></a></li>`).join('');
+document.querySelector('.decks').innerHTML = decks.map(([t, u, about, pic], i) => `<li><a href="decks/${u}/index.html"><svg viewBox="0 0 320 180" aria-hidden="true">${pic}</svg><h2><span>${i + 1}.</span> ${t}</h2><p>${about}</p></a></li>`).join('');
 // The big picture: two classes and the line that learns to separate them.
 document.querySelector('.hero').innerHTML = '<path class="cut" d="M130,340L470,40"/>' + b([70, 70], [128, 122], [190, 58], [222, 128], [104, 196], [168, 188], [292, 78], [62, 268], [250, 40], [150, 250], [340, 46], [240, 178]).replaceAll('width="15" height="15"', 'width="23" height="23"')
   + a([330, 236], [396, 178], [452, 252], [380, 300], [290, 306], [520, 170], [470, 116], [540, 290], [250, 344], [430, 348], [548, 74], [500, 220]).replaceAll('r="8.5"', 'r="13"');
