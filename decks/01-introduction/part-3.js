@@ -304,8 +304,8 @@
   S.push({
     tight: true, at: ['Reinforcement'], next: 'Next: reinforcement learning', icon: Pic.robot, lead: 'The next type does not start from examples. It learns by acting.',
     id: 'reinforcement-learning', title: 'Reinforcement learning: try, and get rewards', steps: 4,
-    say: ['The robot must reach the treasure without hitting a mountain or a dragon.', 'At first it moves at random and makes mistakes.', 'Good moves earn rewards and bad moves cost points. After 30 tries it is still learning.', 'After 1,000 tries it has found a good path. Nobody showed it the way.'],
-    notes: 'We use this mostly with robots and games. I want the robot to get there without hitting a mountain or a dragon. I let it move freely, at random. When it moves well I give it a reward, and when it moves badly I give it a punishment. In the end both become simple numbers. At first it bumps into things, but with rewards and punishments it learns which path is good. The learning here is real and runs in the browser, so you can press the buttons.',
+    say: ['The robot must reach the treasure without hitting a mountain or a dragon.', 'At first it moves at random and makes mistakes.', 'Rewards for good moves, lost points for bad ones. After 40 tries it gets there, but by a long way.', 'After 1,000 tries its path is shorter and its score is higher. Nobody showed it the way.'],
+    notes: 'We use this mostly with robots and games. I want the robot to get there without hitting a mountain or a dragon. I let it move freely, at random. When it moves well I give it a reward, and when it moves badly I give it a punishment. In the end both become simple numbers. At first it bumps into things, but with rewards and punishments it learns which path is good. Compare the three scores: -70 on the first try, +4 after 40 tries, and +8 after 1,000. The learning here is real and runs in the browser, so you can press the buttons.',
     draw(s) {
       const MAP = ['....m...G', '..m.m.D..', '..m......', '....m.D..', 'S.m......'], W = 9, H = 5, K = 86, X = (c) => 100 + c * K, Y = (r) => 180 + r * K;
       s.g(`<path class="s n sl" style="stroke-width:1.5" d="${Array.from({ length: H + 1 }, (_, i) => `M${X(0) - K / 2},${Y(i) - K / 2}H${X(W) - K / 2}`).join('')}${Array.from({ length: W + 1 }, (_, i) => `M${X(i) - K / 2},${Y(0) - K / 2}V${Y(H) - K / 2}`).join('')}"/>`);
@@ -334,9 +334,9 @@
       go.addEventListener('click', () => { train(100, q, rnd); done += 100; play(0); });
       reset.addEventListener('click', () => { q = fresh(); done = 0; play(1); });
       s.on((n, instant) => {
-        ctl.style.visibility = n ? '' : 'hidden'; q = fresh(); rnd = Deck.random(6); done = [0, 0, 30, 1000][n];
+        ctl.style.visibility = n ? '' : 'hidden'; q = fresh(); rnd = Deck.random(n === 2 ? 170 : 6); done = [0, 0, 40, 1000][n]; // 170: a real run that reaches the treasure by a detour
         if (!n) { clearInterval(timer); trail.setAttribute('d', ''); return; }
-        train(done, q, rnd); play([1, 1, .15, 0][n], instant);
+        train(done, q, rnd); play([1, 1, 0, 0][n], instant);
       });
     },
   });
