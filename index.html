@@ -8,32 +8,90 @@
 <script src="shared/theme.js"></script>
 <link rel="stylesheet" href="shared/deck.css">
 <style>
-body { overflow: auto; font: 500 20px/1.45 var(--body); }
-main { max-width: 1000px; margin: 0 auto; padding: 72px 24px 96px; }
-h1 { margin: 0 0 12px; font-size: clamp(40px, 7vw, 72px); line-height: 1; letter-spacing: -.035em; }
-main > p { margin: 0 0 48px; max-width: 60ch; }
-ol { margin: 0; padding: 0; list-style: none; }
-.decks > li { padding: 18px 0; border-top: 1px solid var(--line); }
-.decks h2 { margin: 0; font-size: 28px; line-height: 1.2; letter-spacing: -.02em; }
-.soon { color: var(--dim); }
-a { color: var(--a); text-underline-offset: 4px; }
-a:focus-visible { outline: 3px solid var(--a); outline-offset: 3px; }
+body { overflow: auto; font: 500 20px/1.4 var(--body); }
+main { max-width: 1240px; margin: 0 auto; padding: 40px 32px 96px; }
+.first { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 32px; align-items: center; margin-bottom: 48px; }
+h1 { margin: 0 0 22px; font-size: clamp(44px, 6.4vw, 84px); line-height: .98; letter-spacing: -.04em; }
+.hero { max-width: 520px; justify-self: end; }
+.first p { margin: 0 0 26px; max-width: 32ch; font-size: 24px; line-height: 1.3; color: var(--dim); text-wrap: balance; }
+.first a { display: inline-block; padding: 8px 0; border-bottom: 3px solid var(--a); font-size: 24px; font-weight: 700; color: var(--a); text-decoration: none; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg .s { stroke-width: 2.6; }
+.cut { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; transform-origin: 300px 190px; animation: fit 3.4s cubic-bezier(.6, 0, .2, 1) .3s both; }
+/* The line tries a few positions, then settles between the two classes. */
+@keyframes fit { 0% { transform: rotate(62deg); } 30%, 38% { transform: rotate(-34deg); } 66%, 74% { transform: rotate(16deg); } 100% { transform: none; } }
+.decks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 48px 34px; margin: 0; padding: 0; list-style: none; }
+.decks a { display: block; color: var(--ink); text-decoration: none; }
+.decks svg { transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
+.decks h2 { margin: 14px 0 4px; font-size: 22px; line-height: 1.15; letter-spacing: -.02em; }
+.decks h2 span { color: var(--dim); font-weight: 500; }
+.decks p { margin: 0; font-size: 18px; line-height: 1.3; text-wrap: balance; color: var(--dim); }
+.how { margin: 72px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 34px; list-style: none; color: var(--dim); font-size: 18px; }
+.how b { color: var(--ink); }
+a:focus-visible { outline: 3px solid var(--a); outline-offset: 6px; }
 .theme { opacity: 1; }
+@media (hover: hover) { .decks a:hover h2 { color: var(--a); } .decks a:hover svg { transform: translateY(-6px); } }
+@media (max-width: 1080px) { .decks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 44px; } .decks h2 { font-size: 26px; } }
+@media (max-width: 760px) {
+  main { padding: 32px 20px 88px; }
+  .first { grid-template-columns: minmax(0, 1fr); gap: 20px; margin-bottom: 44px; } .hero { justify-self: start; }
+  .decks { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .decks a { display: grid; grid-template-columns: 128px minmax(0, 1fr); column-gap: 18px; align-items: center; }
+  .decks svg { grid-row: 1 / 3; } .decks h2 { margin: 0 0 3px; align-self: end; font-size: 22px; } .decks p { align-self: start; font-size: 17px; line-height: 1.3; }
+}
+@media (prefers-reduced-motion: reduce) { .cut { animation: none; } .decks svg { transition: none; } }
 </style>
 </head>
 <body>
 <main>
+<header class="first">
+<div>
 <h1>Supervised Machine Learning</h1>
-<p>Ten interactive lectures. See each idea work first, then learn the maths behind it. Move with the arrow keys, the space bar or a clicker, or tap and swipe on a phone. Lectures fill the screen from your first press; F or Esc leaves full screen. Press M for the slide menu, T for light or dark, and S for speaker notes.</p>
+<p>Ten interactive lectures. See each idea work first, then learn the maths behind it.</p>
+<a href="decks/01-introduction/index.html">Start with lecture 1</a>
+</div>
+<svg class="hero" viewBox="0 0 600 380" aria-hidden="true"></svg>
+</header>
 <ol class="decks"></ol>
+<ul class="how">
+<li><b>Move:</b> arrow keys, space bar, clicker, tap or swipe</li>
+<li><b>M</b> slide menu</li>
+<li><b>T</b> light or dark</li>
+<li><b>S</b> speaker notes</li>
+<li><b>F</b> full screen, <b>Esc</b> to leave it</li>
+</ul>
 </main>
 <button class="theme" type="button" aria-label="Switch light or dark mode"></button>
+<script src="shared/pictures.js"></script>
 <script>
-// A lecture with an address is ready. The others are in preparation.
-const decks = [['Introduction', 'decks/01-introduction/'], ['Linear Regression', 'decks/02-linear-regression/'], ['Polynomial Regression', 'decks/03-polynomial-regression/'], ['Perceptron and Logistic Regression', 'decks/04-logistic-regression/'], ['Support Vector Machine', 'decks/05-support-vector-machine/'], ['Classification Performance', 'decks/06-classification-performance/'], ['Decision Trees', 'decks/07-decision-trees/'], ['K-Nearest Neighbors', 'decks/08-k-nearest-neighbors/'], ['Ensemble Learning', 'decks/09-ensemble-learning/'], ['ML in Practice', 'decks/10-ml-in-practice/']];
-document.querySelector('.decks').innerHTML = decks.map(([t, u], i) => u
-  ? `<li><h2><a href="${u}index.html">${i + 1}. ${t}</a></h2></li>`
-  : `<li class="soon"><h2>${i + 1}. ${t}</h2>In preparation</li>`).join('');
+// Small drawings, one for each lecture, on a 320 x 180 frame. Class a is a blue circle, class b a red square, as in the slides.
+const at = (x, y, m, k = 1) => `<g transform="translate(${x},${y}) scale(${k})">${m}</g>`;
+const a = (...p) => p.map(([x, y]) => `<circle class="solid-a" cx="${x}" cy="${y}" r="8.5"/>`).join('');
+const b = (...p) => p.map(([x, y]) => `<rect class="solid-b" x="${x - 7.5}" y="${y - 7.5}" width="15" height="15"/>`).join('');
+const line = (d, c = '') => `<path class="s n ${c}" d="${d}"/>`;
+const axes = line('M30,12V160H300');
+const houses = [[60, 112], [100, 132], [140, 76], [180, 102], [220, 46], [262, 66]], fit = (x) => 89 - .327 * (x - 160.3);
+const bend = [[52, 58], [84, 96], [118, 128], [156, 136], [196, 112], [232, 72], [266, 26]];
+// A small tree: three circles, then two answers under each side.
+const tree = (r = 13) => line('M0,-50L-44,0M0,-50L44,0M-44,0L-66,50M-44,0L-22,50M44,0L22,50M44,0L66,50') + [[0, -50], [-44, 0], [44, 0]].map(([x, y]) => `<circle class="s" cx="${x}" cy="${y}" r="${r}"/>`).join('')
+  + [-66, 22].map((x) => `<circle class="s a" cx="${x}" cy="50" r="${r}"/>`).join('') + [-22, 66].map((x) => `<rect class="s b" x="${x - r + 1}" y="${50 - r + 1}" width="${2 * r - 2}" height="${2 * r - 2}"/>`).join('');
+const cell = (x, y, c, good) => `<rect class="s ${c}" x="${x}" y="${y}" width="82" height="66"/>` + (good ? line(`M${x + 25},${y + 34}l11,12 22,-25`) : line(`M${x + 30},${y + 22}l22,22m0,-22l-22,22`));
+const decks = [
+  ['Introduction', '01-introduction', 'What learning is, data and labels, and the types of learning', at(76, 92, Pic.mail(42, 29)) + line('M134,92H176M164,82L176,92L164,102') + at(236, 98, Pic.robot, 1.3)],
+  ['Linear Regression', '02-linear-regression', 'Fit a line, measure the error, and reduce it step by step', axes + houses.map(([x, y]) => line(`M${x},${y}V${fit(x)}`, 'sb')).join('') + line(`M40,${fit(40)}L290,${fit(290)}`) + a(...houses)],
+  ['Polynomial Regression', '03-polynomial-regression', 'Fit a curve without overfitting, and trust the score', axes + line('M42,44C82,112 116,140 152,138C206,134 238,72 274,14') + a(...bend)],
+  ['Perceptron and Logistic Regression', '04-logistic-regression', 'From a yes or no answer to a probability', axes + line('M34,144C130,144 140,136 165,86C190,36 200,28 296,28') + at(82, 100, Pic.alien(false), .85) + at(250, 76, Pic.alien(true), .85)],
+  ['Support Vector Machine', '05-support-vector-machine', 'The widest margin between two classes, and kernels', line('M100,170L220,10') + `<path class="s n dash" d="M56,170L176,10M144,170L264,10"/>` + b([48, 46], [84, 28], [52, 98], [116, 90], [94, 62], [36, 138]) + a([204, 90], [272, 80], [232, 122], [282, 134], [192, 150], [256, 42])],
+  ['Classification Performance', '06-classification-performance', 'When accuracy misleads: precision, recall and ROC', cell(74, 20, 'a', true) + cell(164, 20, '', false) + cell(74, 94, '', false) + cell(164, 94, 'a', true)],
+  ['Decision Trees', '07-decision-trees', 'Ask one question at a time, and choose the best one', at(160, 90, tree(11), 1.25)],
+  ['K-Nearest Neighbors', '08-k-nearest-neighbors', 'Look at the closest examples and let them vote', `<circle class="s n dash" cx="164" cy="92" r="62"/>` + line('M164,92L132,64M164,92L204,72M164,92L176,136') + a([132, 64], [204, 72], [70, 40], [252, 34], [96, 20]) + b([176, 136], [60, 128], [262, 128], [98, 158], [276, 84]) + `<circle class="s c" cx="164" cy="92" r="12"/>`],
+  ['Ensemble Learning', '09-ensemble-learning', 'Many weak models together make a strong one', [56, 160, 264].map((x) => at(x, 62, tree(14), .62) + line(`M${x},108L${160 + (x - 160) * .16},138`)).join('') + `<circle class="s a" cx="160" cy="154" r="15"/>`],
+  ['ML in Practice', '10-ml-in-practice', 'A full project from raw data to launch, on the Titanic', `<path class="s" d="M88,84h144v26h-144z"/>` + [97, 130, 163, 196].map((x) => `<path class="s b" d="M${x},84l4,-46h16l3,46z"/>`).join('') + `<path class="s a" d="M34,110H292L262,152H62Z"/>` + [92, 126, 160, 194, 228].map((x) => `<circle class="s" cx="${x}" cy="129" r="6"/>`).join('') + line('M14,160q18,-12 36,0t36,0 36,0 36,0 36,0 36,0 36,0 36,0', 'sa')],
+];
+document.querySelector('.decks').innerHTML = decks.map(([t, u, about, pic], i) => `<li><a href="decks/${u}/index.html"><svg viewBox="0 0 320 180" aria-hidden="true">${pic}</svg><h2><span>${i + 1}.</span> ${t}</h2><p>${about}</p></a></li>`).join('');
+// The big picture: two classes and the line that learns to separate them.
+document.querySelector('.hero').innerHTML = '<path class="cut" d="M130,340L470,40"/>' + b([70, 70], [128, 122], [190, 58], [222, 128], [104, 196], [168, 188], [292, 78], [62, 268], [250, 40], [150, 250], [340, 46], [240, 178]).replaceAll('width="15" height="15"', 'width="23" height="23"')
+  + a([330, 236], [396, 178], [452, 252], [380, 300], [290, 306], [520, 170], [470, 116], [540, 290], [250, 344], [430, 348], [548, 74], [500, 220]).replaceAll('r="8.5"', 'r="13"');
 const root = document.documentElement, flip = () => { root.dataset.mode = root.dataset.mode === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('ml-mode', root.dataset.mode); } catch {} };
 document.querySelector('.theme').addEventListener('click', flip);
 addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 't' && !e.ctrlKey && !e.metaKey && !e.altKey) flip(); });
