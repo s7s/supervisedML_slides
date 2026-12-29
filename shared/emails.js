@@ -114,6 +114,9 @@
     const go = (to, instant) => {
       cancelAnimationFrame(raf);
       if (!cur || instant || still.matches || document.hidden) return draw(to);
+      // A hidden line does not turn: a new one appears in its own place, and an old one fades where it is.
+      if (cur[FREE + 1] < .05) cur = [...cur.slice(0, 23), ...to.slice(23, 27), ...cur.slice(27)];
+      else if (!to[FREE + 1]) to = [...to.slice(0, 23), ...cur.slice(23, 27), ...to.slice(27)];
       const from = cur, t0 = performance.now(), stag = o.dur * 0.045;
       const tick = (now) => {
         let live = false;
