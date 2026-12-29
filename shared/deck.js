@@ -78,7 +78,6 @@
     over?.close();
     over = window.open('', '_blank', `popup,width=${w},height=${h},left=${left},top=${top}`);
     if (!over) return;
-    fill = !!document.fullscreenElement; // The window ends full screen, so the next press brings it back.
     e.preventDefault(); over.location.href = e.currentTarget.href;
   }
 
@@ -219,6 +218,7 @@
     Object.assign(home, { className: 'home', href: '../../index.html', title: 'Main page', innerHTML: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3,11.5L12,4L21,11.5M5.500,10V20H18.500V10M10,20V14H14V20"/></svg>' });
     home.setAttribute('aria-label', 'Main page');
     document.body.append(home, open, box);
+    if (course) for (const a of [home, box.querySelector('.top a')]) a.addEventListener('click', (e) => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); course.home(); } });
     let drawn = false;
     const links = [...box.querySelectorAll('[data-i]')];
     document.addEventListener('fullscreenchange', () => {
@@ -291,22 +291,27 @@
     });
   }
 
-  /* The deck fills the screen. Browsers allow this only after a press, click or tap, so the first one does it.
-     Esc leaves full screen and it stays that way; F switches it. iPhones do not offer it to web pages. */
-  let fill = !/[?&]receiver/.test(location.search);
+  /* The deck fills the screen. Browsers allow this only after a press, click, tap or swipe.
+     The main page opens a deck in a frame that already fills the screen (window.Course in index.html), because opening a new page ends full screen.
+     Esc or F leaves full screen, and the next move brings it back. iPhones do not offer it to web pages. */
+  const course = (() => { try { return (parent !== window && parent.Course) || null; } catch { return null; } })();
   function fullScreen() {
     const root = document.documentElement;
-    if (!root.requestFullscreen) return;
-    const go = () => { if (!fill) return; fill = false; if (!document.fullscreenElement) root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); };
+    if (!root.requestFullscreen || /[?&]receiver/.test(location.search)) return;
+    const full = () => (course ? course.full() : !!document.fullscreenElement);
+    const go = () => { if (!full()) (course ? course.fill() : root.requestFullscreen({ navigationUI: 'hide' })).catch(() => {}); };
     addEventListener('keydown', (e) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || ['Escape', 'Shift', 'Control', 'Alt', 'Meta', 'Tab', 's', 'S'].includes(e.key)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || /^F\d+$/.test(e.key) || ['Escape', 'Shift', 'Control', 'Alt', 'Meta', 'Tab', 'PrintScreen', 's', 'S'].includes(e.key)) return;
       if (e.key.toLowerCase() !== 'f') return go();
-      fill = false; // reveal.js opens full screen with F, this closes it
-      if (document.fullscreenElement) { e.stopImmediatePropagation(); document.exitFullscreen(); }
+      e.stopImmediatePropagation(); // reveal.js would also answer F
+      if (full()) course ? course.leave() : document.exitFullscreen(); else go();
     }, true);
     addEventListener('click', (e) => { if (!e.target.closest?.('a:not([data-i], [data-site])')) go(); }, true);
+    // A swipe is not a click, so it needs its own check.
+    let from = null;
+    addEventListener('touchstart', (e) => { from = e.touches.length === 1 && !e.target.closest?.('.menu, [data-prevent-swipe]') ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { capture: true, passive: true });
+    addEventListener('touchend', (e) => { const t = e.changedTouches[0]; if (from && Math.hypot(t.clientX - from[0], t.clientY - from[1]) > 12) go(); from = null; }, { capture: true, passive: true });
   }
-
   function start(scenes) {
     window.Maps?.add(scenes);
     const root = document.documentElement, slides = document.querySelector('.slides');

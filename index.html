@@ -31,6 +31,7 @@ svg .s { stroke-width: 2.6; }
 .how { margin: 72px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 34px; list-style: none; color: var(--dim); font-size: 18px; }
 .how b { color: var(--ink); }
 a:focus-visible { outline: 3px solid var(--a); outline-offset: 6px; }
+.open-deck { position: fixed; inset: 0; z-index: 50; width: 100%; height: 100%; border: 0; background: var(--ground); }
 .theme { opacity: 1; }
 @media (hover: hover) { .decks a:hover:not(:active) { transform: translateY(-5px); border-color: var(--a); box-shadow: 0 8px 0 var(--a); } .decks a:hover h2 { color: var(--a); } }
 @media (max-width: 1080px) { .decks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; } .decks h2 { font-size: 26px; } }
@@ -96,6 +97,44 @@ document.querySelector('.hero').innerHTML = '<path class="cut" d="M130,340L470,4
 const root = document.documentElement, flip = () => { root.dataset.mode = root.dataset.mode === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('ml-mode', root.dataset.mode); } catch {} };
 document.querySelector('.theme').addEventListener('click', flip);
 addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 't' && !e.ctrlKey && !e.metaKey && !e.altKey) flip(); });
+
+/* Opening a new page always ends full screen. So a lecture opens in a frame over this page, which fills the screen from the click itself.
+   The address still changes to the lecture and its slide, so links, reload and the Back button work as usual.
+   Without full screen (iPhones), or when this page is itself inside another one, a lecture opens as a normal page. */
+const main = location.href, can = document.fullscreenEnabled && window === window.top && location.protocol.startsWith('http');
+let deck = null, watch = 0;
+const show = (url) => {
+  hide();
+  deck = Object.assign(document.createElement('iframe'), { className: 'open-deck', title: 'Lecture', allow: 'fullscreen; autoplay; encrypted-media; picture-in-picture', src: url });
+  deck.addEventListener('load', () => deck?.contentWindow.focus());
+  document.body.append(deck); document.body.style.overflow = 'hidden';
+  watch = setInterval(() => {
+    const at = deck.contentWindow.location.href;
+    if (at === 'about:blank' || at === location.href) return;
+    history.replaceState({ deck: at }, '', at); document.title = deck.contentDocument.title;
+  }, 400);
+};
+const hide = () => {
+  clearInterval(watch); deck?.remove(); deck = null; document.body.style.overflow = ''; document.title = 'Supervised Machine Learning';
+  try { root.dataset.mode = localStorage.getItem('ml-mode') || root.dataset.mode; } catch {}
+};
+window.Course = {
+  full: () => !!document.fullscreenElement,
+  fill: () => deck.requestFullscreen({ navigationUI: 'hide' }),
+  leave: () => document.exitFullscreen(),
+  home() { hide(); history.pushState(null, '', main); },
+};
+if (can) {
+  for (const a of document.querySelectorAll('.decks a')) {
+    const url = a.href; a.href = url; // keep the full address, because the page's own address changes
+    a.addEventListener('click', (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault(); show(url); history.pushState({ deck: url }, '', url);
+      Course.fill().catch(() => {});
+    });
+  }
+  addEventListener('popstate', (e) => (e.state?.deck ? show(e.state.deck) : hide()));
+}
 </script>
 </body>
 </html>
