@@ -356,34 +356,37 @@
     },
   });
 
-  // A tiny language model: which word came after which in these seven sentences.
-  const TEXT = ['the cat drinks milk', 'the cat eats fish', 'the cat sleeps', 'the dog eats meat', 'the dog sleeps', 'my cat eats fish', 'my dog drinks water'];
-  const after = (w) => { const c = {}; TEXT.forEach((t) => { const q = t.split(' '), i = q.indexOf(w); if (i >= 0 && q[i + 1]) c[q[i + 1]] = (c[q[i + 1]] || 0) + 1; }); const n = Object.values(c).reduce((a, b) => a + b, 0); return Object.entries(c).map(([k, v]) => [k, v / n]).sort((a, b) => b[1] - a[1]); };
-
   S.push({
     tight: true, at: ['Self-supervised'], next: 'Next: self-supervised learning', lead: 'One question is left, and you will hear it often: what about ChatGPT?',
     icon: '<path class="s n" style="stroke-width:6" d="M-44,12H-30M-22,12H-4"/><rect class="s b" x="6" y="-20" width="38" height="34"/>',
-    id: 'self-supervised-learning', title: 'Self-supervised learning: where does ChatGPT fit?', steps: 4,
-    say: ['ChatGPT writes one small piece of text at a time. So first it must learn to guess what comes next.', 'Hide the next word. The text itself gives the label, so nobody writes labels by hand.', 'This tiny model only counted words in seven sentences. Choose the next word and write with it.', 'Then people help: they write good example answers, and they compare its answers.'],
-    notes: 'Students always ask where ChatGPT fits, so answer it here. We take a text, hide the next word, and ask the model to guess it. The hidden word is the label, so every page of text gives thousands of free examples. That is self-supervised learning. The small model on the slide only counts which word came after which. It can write a sentence that is not in its data, such as the dog eats fish, and it can also be wrong. ChatGPT works with pieces of words, looks at much more than the last word, and learned from a huge amount of text. After that it uses the two types we already know: supervised learning on example answers, and reinforcement learning, where the reward comes from people who compare answers.',
+    id: 'self-supervised-learning', title: 'Self-supervised learning: where does ChatGPT fit?', steps: 5,
+    say: ['ChatGPT writes one small piece of text at a time. So first it must learn to guess what comes next.', 'Hide the next word. The text itself gives the label, so nobody writes labels by hand.', 'Then people write good answers to many questions. Each answer is a label.', 'Then the model writes two answers. A person picks the better one, and that gives the reward.', 'So ChatGPT learns in three ways, one after the other.'],
+    notes: 'Students always ask where ChatGPT fits, so answer it here. We take a text, hide the next word, and ask the model to guess it. The hidden word is the label, so every page of text gives thousands of free examples. That is self-supervised learning: it trains like supervised learning, but the data makes its own labels. After that the model can continue a text, but it does not yet answer questions well. So people write example questions with good answers, and the model learns from them. That is supervised learning. Then the model writes more than one answer to the same question and a person says which is better. That gives the reward, so it is reinforcement learning. The questions and answers here are invented.',
     draw(s) {
       s.t('The cat drinks', 610, 330, 'xl e', 0, 1); s.g('<rect class="s b" x="0" y="-72" width="250" height="92"/>', { 0: { x: 650, y: 330 }, 1: { o: 0 } }); s.t('?', 775, 330, 'xl m tb', 0, 1);
       s.t('What the model sees', 640, 180, 'e dim', 1, 2); s.t('Label', 780, 180, 'tb bold', 1, 2);
       [['the', 'cat'], ['the cat', 'drinks'], ['the cat drinks', 'milk']].forEach(([a, b], i) => { s.g(`<text class="lg e">${a}</text>`, { 1: { x: 640, y: 265 + i * 95 }, 2: { o: 0 } }, { d: i * 350 }); s.g(`<rect class="s b" x="-14" y="-46" width="170" height="64"/><text class="lg">${b}</text>`, { 1: { x: 780, y: 265 + i * 95 }, 2: { o: 0 } }, { d: i * 350 + 180 }); });
-      s.t('All it has read', 60, 175, 'bold', 2, 3); TEXT.forEach((t, i) => s.t(t, 60, 225 + i * 46, 'dim', 2, 3));
-      const line = s.g('<text class="lg"></text>', { 2: { x: 480, y: 215 }, 3: { o: 0 } }).firstElementChild, bars = s.g('', { 2: { x: 480, y: 300 }, 3: { o: 0 } });
-      const ctl = s.html('<p class="ctl" style="left:480px;top:500px"></p>'); let words = [];
-      const show = () => {
-        const o = words.length ? after(words[words.length - 1]) : [['the', 5 / 7], ['my', 2 / 7]], end = !o.length;
-        line.textContent = words.length ? words.join(' ') + (end ? '.' : ' …') : '…';
-        bars.innerHTML = end ? `<text>${TEXT.includes(words.join(' ')) ? 'This sentence was in its data.' : 'A new sentence. It was not in its data.'}</text>` : o.map(([w, p], i) => `<text class="bold" y="${i * 56}">${w}</text><rect class="solid-a" x="130" y="${i * 56 - 24}" width="${p * 420}" height="30"/><text x="${145 + p * 420}" y="${i * 56}">${Math.round(p * 100)}%</text>`).join('');
-        ctl.replaceChildren(...[...o.map(([w]) => w), 'Start again'].map((w, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = w; b.addEventListener('click', () => { words = i < o.length ? [...words, w] : []; show(); }); return b; }));
-      };
-      s.on((n) => { ctl.style.visibility = n === 2 ? '' : 'hidden'; words = ['the', 'dog']; show(); });
+
+      // Questions with answers written by people: the answer is the label.
+      s.t('Question', 60, 180, 'dim', 2, 3); s.t('Label: an answer written by a person', 660, 180, 'tb bold', 2, 3);
+      [['What is the capital of Egypt?', 'The capital of Egypt is Cairo.'], ['How do I boil an egg?', 'Put it in boiling water for 10 minutes.'], ['How do you say “thank you” in French?', 'You say “merci”.']].forEach(([q, a], i) => {
+        s.g(`<text>${q}</text>`, { 2: { x: 60, y: 265 + i * 95 }, 3: { o: 0 } }, { d: i * 350 });
+        s.g(`<rect class="s b" x="-18" y="-42" width="570" height="64"/><text>${a}</text>`, { 2: { x: 678, y: 265 + i * 95 }, 3: { o: 0 } }, { d: i * 350 + 180 });
+      });
+
+      // One question, two answers from the model, and a person who picks the better one.
+      s.t('How do I boil an egg?', 640, 185, 'lg m', 3, 4);
+      s.g(Pic.person('a'), { 3: { x: 140, y: 370, k: 1.7 }, 4: { o: 0 } });
+      [['Answer 1', 'Eggs come from chickens.', 300, 'worse', '−1', 'tb', '<path class="s n sb" style="stroke-width:6" d="M-12,-12L12,12M12,-12L-12,12"/>'], ['Answer 2', 'Put it in boiling water for 10 minutes.', 440, 'better', '+1', 'ta', '<path class="s n sa" style="stroke-width:6" d="M-15,0L-4,12L17,-13"/>']].forEach(([n, a, y, w, v, c, pic], i) => {
+        s.g(`<text class="dim" y="-22">${n}</text><text y="20">${a}</text>`, { 3: { x: 270, y }, 4: { o: 0 } }, { d: 300 + i * 300 });
+        s.g(pic, { 3: { x: 880, y: y + 8 }, 4: { o: 0 } }, { d: 1300 });
+        s.g(`<text class="bold ${c}">${w}</text><text class="bold e ${c}" x="290">reward ${v}</text>`, { 3: { x: 920, y: y + 18 }, 4: { o: 0 } }, { d: 1300 });
+      });
+
       [['Read a lot of text', 'guess the next word', 'Self-supervised', 'c'], ['Study good answers', 'written by people', 'Supervised', 'a'], ['Get rewards', 'people compare its answers', 'Reinforcement', 'b']].forEach(([a, b, t, c], i) => {
         const pic = ['<path class="s" d="M-58,-68H30L58,-40V68H-58Z"/><path class="s n sl" d="M-34,-30H20M-34,-4H34M-34,22H34"/><rect class="s c" x="4" y="36" width="34" height="20"/>', Pic.person('a') + '<path class="s n" d="M52,-30H124V20H86L70,38V20H52Z"/><path class="s n sa" d="M72,-6L84,6L106,-18"/>', Pic.robot + '<path class="s n sb" style="stroke-width:6" d="M58,0H86M72,-14V14"/>'][i];
-        s.g(`<g transform="translate(${i ? -24 : 0},0) scale(1.15)">${pic}</g><text class="lg m t${c}" y="-125">${t}</text><text class="m bold" y="140">${a}</text><text class="m" y="178">${b}</text>`, { 3: { x: 225 + i * 415, y: 330 } }, { d: i * 350 });
-        if (i) s.pen(arrow(i * 415 - 28, 330, i * 415 + 42), 3);
+        s.g(`<g transform="translate(${i ? -24 : 0},0) scale(1.15)">${pic}</g><text class="lg m t${c}" y="-125">${t}</text><text class="m bold" y="140">${a}</text><text class="m" y="178">${b}</text>`, { 4: { x: 225 + i * 415, y: 330 } }, { d: i * 350 });
+        if (i) s.pen(arrow(i * 415 - 28, 330, i * 415 + 42), 4);
       });
     },
   });
