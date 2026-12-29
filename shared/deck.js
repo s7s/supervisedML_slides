@@ -261,7 +261,7 @@
     };
   }
 
-  /* The corner buttons stay hidden. They show while the mouse moves, and on a touch screen after a swipe up or down, a pinch in or a tap in their corner. */
+  /* The corner buttons stay hidden in full screen. They show while the mouse moves, and on a touch screen after a swipe up or down, a pinch in or a tap in their corner. */
   let hide = 0;
   const wake = (ms) => { const list = document.documentElement.classList; list.add('awake'); clearTimeout(hide); hide = setTimeout(() => list.remove('awake'), ms); };
 
@@ -307,8 +307,12 @@
   const course = (() => { try { return (parent !== window && parent.Course) || null; } catch { return null; } })();
   function fullScreen() {
     const root = document.documentElement;
-    if (!root.requestFullscreen || /[?&]receiver/.test(location.search)) return;
+    if (/[?&]receiver/.test(location.search)) return;
     const full = () => (course ? course.full() : !!document.fullscreenElement);
+    // Out of full screen, a touch screen keeps the corner buttons visible (.windowed in deck.css).
+    const page = course ? parent.document : document, look = () => root.classList.toggle('windowed', !full());
+    look(); page.addEventListener('fullscreenchange', look); addEventListener('pagehide', () => page.removeEventListener('fullscreenchange', look)); addEventListener('pageshow', () => { look(); page.addEventListener('fullscreenchange', look); });
+    if (!root.requestFullscreen) return;
     const go = () => { if (!full()) (course ? course.fill() : root.requestFullscreen({ navigationUI: 'hide' }).then(sideways)).catch(() => {}); };
     addEventListener('keydown', (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey || /^F\d+$/.test(e.key) || ['Escape', 'Shift', 'Control', 'Alt', 'Meta', 'Tab', 'PrintScreen', 's', 'S'].includes(e.key)) return;
