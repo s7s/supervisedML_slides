@@ -28,8 +28,8 @@
 
   S.push({
     at: ['Supervised'], icon: Pic.dog, id: 'supervised-learning', title: 'Supervised learning uses labelled examples', steps: 4,
-    say: ['Remember: examples come in pairs, a picture and its label.', 'Formulate: find what separates one label from the other.', 'Predict: give a label to an animal it has never seen.', 'If the label is a category, it is classification. If it is a number, it is regression.'],
-    notes: 'The data must come in pairs: the features and the label. The model looks at all the pictures and picks up rules: dogs have certain details, cats have others. Then a new animal arrives, and from its shape the model says dog. Labels are of two kinds, so supervised learning has two kinds. Ask for examples around us: Face ID, or a camera separating the person from the background, are classification.',
+    say: ['Remember: examples come in pairs, a picture and its label.', 'Formulate: find what separates one label from the other.', 'Predict: give a label to an animal it has never seen.', 'If the label is categorical data, it is classification. If it is numerical data, it is regression.'],
+    notes: 'The data must come in pairs: the features and the label. The model looks at all the pictures and picks up rules: dogs have certain details, cats have others. Then a new animal arrives, and from its shape the model says dog. Labels are of two kinds, so supervised learning has two kinds. Categorical data is a name from a list, like cat or dog, and it gives classification. Numerical data is a quantity, like a price or a weight, and it gives regression. Features can be categorical or numerical too, but only the label decides the type of problem. Ask for examples around us: Face ID, or a camera separating the person from the background, are classification.',
     draw(s) {
       const pairs = [['cat', 130, 210], ['dog', 300, 210], ['dog', 130, 370], ['cat', 300, 370], ['cat', 130, 530], ['dog', 300, 530]];
       const to = [[655, 195], [805, 320], [705, 440], [530, 310], [440, 440], [605, 550]];
@@ -37,7 +37,8 @@
       s.pen('M480,560L800,190', 1, '', 2); s.pen('M190,560L510,190', 2, '', 3);
       s.g(Pic.dog, { 2: { x: 830, y: 330, k: 2.1 }, 3: { o: 0 } }); s.pen(arrow(962, 340, 1030), 2, '', 3); s.t('dog', 1135, 365, 'xl m ta', 2, 3); s.t('new', 830, 450, 'm dim', 2, 3);
       s.t('Classification', 330, 190, 'lg m', 3); s.t('Regression', 950, 190, 'lg m', 3);
-      s.t('Which category?', 330, 235, 'm dim', 3); s.t('How much?', 950, 235, 'm dim', 3);
+      s.t('categorical data', 330, 234, 'm bold', 3); s.t('numerical data', 950, 234, 'm bold', 3);
+      s.t('Which category?', 330, 274, 'm dim', 3); s.t('How much?', 950, 274, 'm dim', 3);
       const r = Deck.random(21);
       for (let i = 0; i < 9; i++) { s.g('<circle class="solid-a" r="11"/>', { 3: blob(r, 235, 440, 34) }); s.g('<rect class="solid-b" x="-10" y="-10" width="20" height="20"/>', { 3: blob(r, 430, 350, 32) }); s.g('<circle class="solid-c" r="11"/>', { 3: { x: 770 + i * 44, y: 480 - i * 21 + Deck.normal(r) * 15 } }); }
       s.pen('M240,300L430,500', 3); s.pen('M740,495L1160,295', 3);
