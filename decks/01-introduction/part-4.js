@@ -6,23 +6,19 @@
   S.push({
     part: 'Two more ways to divide it', next: 'Next: two more ways to divide it', lead: 'We divided learning by what the data gives us. There are two more ways.',
     icon: `<path class="s fa" d="M-38,-24Q30,-44 38,4Q24,42 -18,34Q-52,18 -38,-24Z"/><path class="solid-a" d="${TRI}"/>`,
-    id: 'batch-or-online', title: 'Batch or online learning: train once, or keep going', steps: 4,
-    say: ['Batch learning: train on the data we have, then use the model as it is.', 'The world changes, but the model does not. To update it, we train again from the start.', 'Online learning: update the model a little each time new data arrives.', 'Mini-batches over a fixed dataset, as in most neural network training, are normally still offline.'],
-    notes: 'This is another way to divide machine learning. In batch learning I train the model on the data I have. If I like it I use it, and if the data changes I must build it again. In online learning new data comes and the model keeps learning from it. This is good for systems that receive data as a flow and must adapt quickly. A normal decision tree cannot simply be adjusted, so we build it again. There are special trees that can learn from a stream, but we do not use them here. Feeding a network in mini-batches looks similar, but if the dataset is fixed we normally call it offline.',
+    id: 'batch-or-online', title: 'Batch or online learning: train once, or keep going', steps: 3,
+    say: ['Batch learning: train on the data we have, then use the model as it is.', 'The world changes, but the model does not. To update it, we train again from the start.', 'Online learning: the model keeps learning, a little each time new data arrives.'],
+    notes: 'This is another way to divide machine learning. In batch learning I train the model on the data I have. If I like it I use it, and if the data changes I must build it again. In online learning new data comes and the model keeps learning from it. This is good for systems that receive data as a flow and must adapt quickly. A normal decision tree cannot simply be adjusted, so we build it again. There are special trees that can learn from a stream, but we do not use them here.',
     draw(s) {
-      const CUT = { 3: { o: 0 } };
       const r = Deck.random(12), P = Array.from({ length: 54 }, (_, i) => { const x = 110 + i * 20, m = x < 520 ? 450 : x < 760 ? 450 - (x - 520) * .85 : 246; return { x, y: m + Deck.normal(r) * 17 }; });
-      s.g('<path class="s n sl" d="M80,130V570H1210"/>', { 0: {}, ...CUT }); s.t('Time', 1210, 602, 'sm e dim', 0, 3); s.t('Value', 94, 146, 'sm dim', 0, 3);
-      P.forEach((p, i) => s.g('<circle class="solid-a" r="8"/>', { [p.x < 500 ? 0 : 1]: p, 3: { x: 118 + Math.floor(i / 9) * 194 + (i % 3) * 38, y: 290 + Math.floor((i % 9) / 3) * 38 } }, { d: p.x < 500 ? i * 15 : (i - 20) * 28 }));
-      s.pen('M100,450H500', 0, 'sb', 1); s.pen('M100,450H1190', 1, 'sb', 3);
-      s.t('batch model', 1185, 490, 'e bold tb', 1, 3);
+      s.g('<path class="s n sl" d="M80,130V570H1210"/>', { 0: {} }); s.t('Time', 1210, 602, 'sm e dim'); s.t('Value', 94, 146, 'sm dim');
+      P.forEach((p, i) => s.g('<circle class="solid-a" r="8"/>', { [p.x < 500 ? 0 : 1]: p }, { d: p.x < 500 ? i * 15 : (i - 20) * 28 }));
+      s.pen('M100,450H500', 0, 'sb', 1); s.pen('M100,450H1190', 1, 'sb');
+      s.t('batch model', 1185, 490, 'e bold tb', 1);
       let w = 450; const line = P.map((p) => { w += .3 * (p.y - w); return `${p.x},${w.toFixed(1)}`; });
-      s.pen('M' + line.join('L'), 2, 'sc', 3); s.svg.lastElementChild.style.strokeWidth = 6;
-      s.t('online model', 1185, 172, 'e bold tc', 2, 3);
-      s.g('<path class="s n" d="M0,0V-140m-9,14l9,-14l9,14M0,0m-9,-14l9,14l9,-14"/>', { 1: { x: 960, y: 435 }, ...CUT }); s.t('error', 980, 375, '', 1, 3);
-      s.t('one fixed dataset, cut into mini-batches', 640, 195, 'lg m', 3);
-      for (let i = 0; i < 6; i++) s.g(`<circle class="s n dash" r="82"/><text class="m bold" y="122">${i + 1}</text>`, { 3: { x: 156 + i * 194, y: 328 } }, { d: 500 + i * 120 });
-      s.pen('M1126,475C1126,560 156,560 156,475m-10,16l10,-16l12,14', 3, 'sa'); s.t('then the same data again', 640, 590, 'm ta', 3);
+      s.pen('M' + line.join('L'), 2, 'sc'); s.svg.lastElementChild.style.strokeWidth = 6;
+      s.t('online model', 1185, 172, 'e bold tc', 2);
+      s.g('<path class="s n" d="M0,0V-140m-9,14l9,-14l9,14M0,0m-9,-14l9,14l9,-14"/>', { 1: { x: 960, y: 435 } }); s.t('error', 980, 375, '', 1);
     },
   });
 
