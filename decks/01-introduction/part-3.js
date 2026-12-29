@@ -171,6 +171,36 @@
   });
 
   S.push({
+    tight: true, at: ['Unsupervised', 'Dimensionality reduction'], id: 't-sne', title: 't-SNE: see what a classifier has learned', steps: 6, thumb: 4,
+    say: ['A model learned to read digits. This picture is new to it.', 'Just before the answer, it describes the picture with 32 numbers: its embedding.', 'We have 240 pictures. We cannot draw 32 axes, so each one starts at a random place.', 't-SNE moves the points until pictures with similar embeddings are neighbours.', 'Now add the labels. Most groups are one digit: the model learned to separate them.', 'This 1 landed next to the 7s. The model also reads it as a 7.'],
+    notes: 'This is a real example of dimensionality reduction. A small classifier was trained on pictures of digits, in many fonts. It is right 95 percent of the time on fonts it has never seen. We take the numbers from its last hidden layer, just before the answer. These numbers are called an embedding. t-SNE squeezes the 32 numbers to two and tries to keep neighbours together. It does not see the labels. We add them after, to check. Clear groups mean that the model has learned useful features. Points in the wrong group show where it gets confused. Be careful: the size of a group and the distance between two groups do not mean much.',
+    draw(s) {
+      const D = window.DIGITS, at = (f, i) => [640 + D.frames[f][i * 2] * .56, 345 + D.frames[f][i * 2 + 1] * .225], top = D.frames.length - 1;
+      const pic = (x, k) => `<rect class="s" x="${-8 * k - 5}" y="${-8 * k - 5}" width="${16 * k + 10}" height="${16 * k + 10}"/>${[...x].map((c, i) => c === '0' ? '' : `<rect x="${(i % 16 - 8) * k}" y="${((i >> 4) - 8) * k}" width="${k + .4}" height="${k + .4}" style="fill:var(--ink);opacity:${(parseInt(c, 16) / 15).toFixed(2)}"/>`).join('')}`;
+      const gone = { 2: { o: 0 } }, col = [[0, 5], [90, 4], [180, 3]].map(([x, n]) => Array.from({ length: n }, (_, i) => [x, (i - (n - 1) / 2) * 62]));
+      s.g(pic(D.one.x, 13), { 0: { x: 170, y: 340 }, ...gone });
+      s.g(`<path class="s n sl" style="stroke-width:1.5" d="${[0, 1].map((k) => col[k].map((p) => col[k + 1].map((q) => `M${p}L${q}`).join('')).join('')).join('')}"/>${col.flat().map(([x, y]) => `<circle class="s a" cx="${x}" cy="${y}" r="17"/>`).join('')}<text class="m bold" x="90" y="205">classifier</text>`, { 0: { x: 400, y: 340 }, ...gone });
+      s.pen(arrow(300, 340, 362), 0, '', 2); s.pen(arrow(615, 340, 1075), 0, '', 1); s.pen(arrow(615, 340, 675), 1, '', 2); s.pen(arrow(1032, 340, 1090), 1, '', 2);
+      s.t('5', 1145, 372, 'xl m ta', 0, 2);
+      const to = at(0, D.one.i);
+      s.g(`${D.one.e.map((v, i) => `<text class="sm e" x="${-86 + (i % 4) * 82}" y="${-138 + (i >> 2) * 40}">${v.toFixed(1)}</text>`).join('')}<text class="m bold" y="205">embedding</text>`, { 1: { x: 850, y: 340 }, 2: { x: to[0], y: to[1], k: .05, o: 0 } });
+      // Every digit is written with its own number, so colour only helps to see the groups.
+      const HUES = ['--a', '--ink', '--b', '--a', '--b', '--c', '--a', '--c', '--b', '--c'], map = s.g('', { 2: {} }), NSV = 'http://www.w3.org/2000/svg';
+      const marks = [...D.label].map((d) => { const g = document.createElementNS(NSV, 'g'); g.innerHTML = `<circle class="none" r="8"/><text class="sm m bold" y="9" style="fill:var(${HUES[d]})">${d}</text>`; map.append(g); return g; });
+      let pos = 0;
+      const put = () => { const f = Math.min(top - 1, Math.floor(pos)), u = pos - f; marks.forEach((e, i) => { const p = at(f, i), q = at(f + 1, i); e.setAttribute('transform', `translate(${(p[0] + (q[0] - p[0]) * u).toFixed(1)},${(p[1] + (q[1] - p[1]) * u).toFixed(1)})`); }); };
+      s.on((n, instant) => {
+        const from = pos, end = n > 2 ? top : 0;
+        marks.forEach((e) => { e.firstChild.style.opacity = n > 3 ? 0 : 1; e.lastChild.style.opacity = n > 3 ? 1 : 0; });
+        s.tween(Math.abs(end - from) * 450, (q) => { pos = from + (end - from) * q; put(); }, instant || end === from || n < 2);
+      });
+      const o = at(top, D.odd.i);
+      s.g('<circle class="s n" style="stroke-width:5" r="24"/>', { 5: { x: o[0], y: o[1] } }); s.pen(`M1130,238L${o[0] + 9},${o[1] - 26}`, 5);
+      s.g(pic(D.odd.x, 7), { 5: { x: 1140, y: 172 } }); s.t('a 1 in a heavy font', 1055, 165, 'e bold', 5); s.t('the model says 7', 1055, 203, 'e', 5);
+    },
+  });
+
+  S.push({
     at: ['Unsupervised', 'Association rules'], id: 'association-rules', title: 'Association rules: find what goes together', steps: 4,
     say: ['Six customers, six shopping baskets.', 'Bread appears in five of them.', 'Four of those five also have cheese.', 'A rule: who buys bread often buys cheese. Put them side by side and sales can grow.'],
     notes: 'This is association rule learning. If you like this, you will probably like that. A shop can use it to put products that sell together next to each other and increase sales. The baskets are invented, and the count is simple: of the five baskets with bread, four also have cheese.',
