@@ -15,8 +15,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 40px 32px 96px; }
 .first { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 32px; align-items: center; margin-bottom: 48px; }
 h1 { margin: 0 0 22px; font-size: clamp(44px, 6.4vw, 84px); line-height: .98; letter-spacing: -.04em; }
 .hero { max-width: 520px; justify-self: end; }
-.first p { margin: 0 0 26px; max-width: 32ch; font-size: 24px; line-height: 1.3; color: var(--dim); text-wrap: balance; }
-.first a { display: inline-block; padding: 8px 0; border-bottom: 3px solid var(--a); font-size: 24px; font-weight: 700; color: var(--a); text-decoration: none; }
+.first p { margin: 0; max-width: 32ch; font-size: 24px; line-height: 1.3; color: var(--dim); text-wrap: balance; }
 svg { display: block; width: 100%; height: auto; overflow: visible; }
 svg .s { stroke-width: 2.6; }
 .cut { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; transform-origin: 300px 190px; animation: fit 3.4s cubic-bezier(.6, 0, .2, 1) .3s both; }
@@ -51,7 +50,6 @@ a:focus-visible { outline: 3px solid var(--a); outline-offset: 6px; }
 <div>
 <h1>Supervised Machine Learning</h1>
 <p>Ten interactive lectures. See each idea work first, then learn the maths behind it.</p>
-<a href="decks/01-introduction/index.html">Start with lecture 1</a>
 </div>
 <svg class="hero" viewBox="0 0 600 380" aria-hidden="true"></svg>
 </header>
