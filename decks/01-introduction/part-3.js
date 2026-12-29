@@ -289,6 +289,28 @@
   });
 
   S.push({
+    at: ['Semi-supervised'], id: 'google-photos', title: 'Semi-supervised learning: Google Photos', steps: 4,
+    say: ['Your phone has many photos of people, and none of them has a name.', 'Google Photos puts the photos of the same face together. It needs no labels for this.', 'You write each name once. These are the only labels.', 'Now every photo has a name: many photos without labels, and only a few labels from you.'],
+    notes: 'Google Photos is an application you may already use. You upload your family photos, and it notices that the same person appears in this photo, this one and that one. This part is unsupervised, it is clustering. It does not know who the person is. Then you write the name once, and it can name that person in all the photos, so you can search for them. A lot of unlabelled data and a few labels: this is semi-supervised learning. The people here are drawn and the names are invented.',
+    draw(s) {
+      const FACE = [
+        ['Mona', 'ta', '<path class="s fa" d="M-34,32V-12Q-34,-48 0,-48Q34,-48 34,-12V32Z"/>', '<path class="s fa" d="M-24,-14Q-4,-18 6,-34Q14,-18 24,-14Q22,-38 0,-38Q-22,-38 -24,-14Z"/>'],
+        ['Omar', 'tb', '', '<path class="s fb" d="M-26,-18Q-28,-48 0,-48Q28,-48 26,-18Q14,-30 0,-30Q-14,-30 -26,-18Z"/><path class="s fb" d="M-24,5Q-19,30 0,30Q19,30 24,5Q12,8 0,4Q-12,8 -24,5Z"/>'],
+        ['Adam', 'tc', '', '<path class="s fc" d="M-27,-20Q-26,-48 0,-48Q26,-48 27,-20H44V-14H-27Z"/><circle class="s n" cx="-10" cy="-6" r="8"/><circle class="s n" cx="10" cy="-6" r="8"/>'],
+      ];
+      const MOUTH = ['M-8,10Q0,18 8,10', 'M-7,12H7', 'M-9,9Q0,22 9,9Z', 'M-6,13Q2,17 8,10'], TILT = [0, -9, 7, -4];
+      // Which person is in each photo, in the order of the mixed photos.
+      [0, 1, 2, 1, 0, 2, 2, 0, 1, 0, 2, 1].forEach((g, i, all) => {
+        const j = all.slice(0, i).filter((v) => v === g).length, [name, hue, back, front] = FACE[g], first = !j;
+        const home = { x: 230 + g * 410 + (j % 2 ? 72 : -72), y: j < 2 ? 220 : 400, r: 0 };
+        s.g(`<rect class="s" x="-62" y="-66" width="124" height="156"/><g transform="translate(0,2) rotate(${TILT[j]})">${back}<path class="s" d="M-40,46Q-38,24 0,24Q38,24 40,46Z"/><circle class="s" cx="0" cy="-8" r="26"/>${front}<circle class="ink" cx="-10" cy="-6" r="3"/><circle class="ink" cx="10" cy="-6" r="3"/><path class="s n" style="stroke-width:3" d="${MOUTH[j]}"/></g>`,
+          { 0: { x: 140 + (i % 6) * 200, y: i < 6 ? 220 : 415, r: [-5, 4, -3, 6, -4, 3][(i * 5 + (i > 5)) % 6] }, 1: home, 2: { ...home, o: first ? 1 : .35 }, 3: { ...home, o: 1 } }, { d: i * 40 });
+        s.g(`<text class="sm m bold ${hue}">${name}</text>`, { [first ? 2 : 3]: { x: home.x, y: home.y + 78 } }, { d: first ? g * 350 : j * 200 });
+      });
+    },
+  });
+
+  S.push({
     tight: true, at: ['Reinforcement'], next: 'Next: reinforcement learning', icon: Pic.robot, lead: 'The next type does not start from examples. It learns by acting.',
     id: 'reinforcement-learning', title: 'Reinforcement learning: try, and get rewards', steps: 4,
     say: ['The robot must reach the treasure without hitting a mountain or a dragon.', 'At first it moves at random and makes mistakes.', 'Good moves earn rewards and bad moves cost points. After 30 tries it is still learning.', 'After 1,000 tries it has found a good path. Nobody showed it the way.'],
