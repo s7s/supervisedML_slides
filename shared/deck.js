@@ -272,7 +272,7 @@
   function touch() {
     let finger = false, from = [0, 0];
     if (matchMedia('(pointer: coarse)').matches) {
-      const tip = Object.assign(document.createElement('p'), { className: 'tip', textContent: innerWidth < innerHeight ? 'Tap or swipe to move. Turn the phone for a bigger picture.' : 'Tap or swipe to move' });
+      const tip = Object.assign(document.createElement('p'), { className: 'tip', textContent: innerWidth < innerHeight && !document.fullscreenEnabled ? 'Tap or swipe to move. Turn the phone for a bigger picture.' : 'Tap or swipe to move' });
       document.body.append(tip); setTimeout(() => tip.remove(), 4000);
     }
     addEventListener('pointerdown', (e) => { finger = e.pointerType === 'touch'; from = [e.clientX, e.clientY]; }, true);
@@ -294,12 +294,14 @@
   /* The deck fills the screen. Browsers allow this only after a press, click, tap or swipe.
      The main page opens a deck in a frame that already fills the screen (window.Course in index.html), because opening a new page ends full screen.
      Esc or F leaves full screen, and the next move brings it back. iPhones do not offer it to web pages. */
+  // A phone turns to landscape by itself. Browsers allow it only in full screen, and turn the phone back when that ends.
+  const sideways = () => (matchMedia('(pointer: coarse)').matches ? screen.orientation?.lock?.('landscape') : null);
   const course = (() => { try { return (parent !== window && parent.Course) || null; } catch { return null; } })();
   function fullScreen() {
     const root = document.documentElement;
     if (!root.requestFullscreen || /[?&]receiver/.test(location.search)) return;
     const full = () => (course ? course.full() : !!document.fullscreenElement);
-    const go = () => { if (!full()) (course ? course.fill() : root.requestFullscreen({ navigationUI: 'hide' })).catch(() => {}); };
+    const go = () => { if (!full()) (course ? course.fill() : root.requestFullscreen({ navigationUI: 'hide' }).then(sideways)).catch(() => {}); };
     addEventListener('keydown', (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey || /^F\d+$/.test(e.key) || ['Escape', 'Shift', 'Control', 'Alt', 'Meta', 'Tab', 'PrintScreen', 's', 'S'].includes(e.key)) return;
       if (e.key.toLowerCase() !== 'f') return go();

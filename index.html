@@ -120,7 +120,8 @@ const hide = () => {
 };
 window.Course = {
   full: () => !!document.fullscreenElement,
-  fill: () => deck.requestFullscreen({ navigationUI: 'hide' }),
+  // Full screen, and landscape on a phone
+  fill: () => deck.requestFullscreen({ navigationUI: 'hide' }).then(() => (matchMedia('(pointer: coarse)').matches ? screen.orientation?.lock?.('landscape') : null)),
   leave: () => document.exitFullscreen(),
   home() { hide(); history.pushState(null, '', main); },
 };
