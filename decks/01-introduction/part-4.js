@@ -4,21 +4,36 @@
   const TRI = 'M0,-14L13,11H-13Z', SQ = 'M-11,-11H11V11H-11Z';
 
   S.push({
-    part: 'Two more ways to divide it', next: 'Next: two more ways to divide it', lead: 'We divided learning by what the data gives us. There are two more ways.',
+    tight: true, part: 'Two more ways to divide it', next: 'Next: two more ways to divide it', lead: 'We divided learning by what the data gives us. There are two more ways.',
     icon: `<path class="s fa" d="M-38,-24Q30,-44 38,4Q24,42 -18,34Q-52,18 -38,-24Z"/><path class="solid-a" d="${TRI}"/>`,
-    id: 'batch-or-online', title: 'Batch or online learning: train once, or keep going', steps: 3,
-    say: ['Batch learning: train on the data we have, then use the model as it is.', 'The world changes, but the model does not. To update it, we train again from the start.', 'Online learning: the model keeps learning, a little each time new data arrives.'],
-    notes: 'This is another way to divide machine learning. In batch learning I train the model on the data I have. If I like it I use it, and if the data changes I must build it again. In online learning new data comes and the model keeps learning from it. This is good for systems that receive data as a flow and must adapt quickly. A normal decision tree cannot simply be adjusted, so we build it again. There are special trees that can learn from a stream, but we do not use them here.',
+    id: 'batch-or-online', title: 'Batch or online learning: train once, or keep going', steps: 4,
+    say: ['Batch learning: train on the data we have, then use the model as it is.', 'The world changes, but the model does not. To update it, we train again from the start.', 'Online learning: the model keeps learning, a little each time new data arrives.', 'A decision tree is built again from all the data. A neural network can change its weights a little.'],
+    notes: 'This is another way to divide machine learning. In batch learning I train the model on the data I have. If I like it I use it, and if the data changes I must build it again. In online learning new data comes and the model keeps learning from it. This is good for systems that receive data as a flow and must adapt quickly. A normal decision tree cannot simply be adjusted, because new data can change its first question, so we build it again. There are special trees that can learn from a stream, but we do not use them here. A neural network has weights, and each new example can move them a little, so it can learn online. We can also train it once and stop, and then it is batch learning.',
     draw(s) {
+      const CUT = { 3: { o: 0 } };
       const r = Deck.random(12), P = Array.from({ length: 54 }, (_, i) => { const x = 110 + i * 20, m = x < 520 ? 450 : x < 760 ? 450 - (x - 520) * .85 : 246; return { x, y: m + Deck.normal(r) * 17 }; });
-      s.g('<path class="s n sl" d="M80,130V570H1210"/>', { 0: {} }); s.t('Time', 1210, 602, 'sm e dim'); s.t('Value', 94, 146, 'sm dim');
-      P.forEach((p, i) => s.g('<circle class="solid-a" r="8"/>', { [p.x < 500 ? 0 : 1]: p }, { d: p.x < 500 ? i * 15 : (i - 20) * 28 }));
-      s.pen('M100,450H500', 0, 'sb', 1); s.pen('M100,450H1190', 1, 'sb');
-      s.t('batch model', 1185, 490, 'e bold tb', 1);
+      s.g('<path class="s n sl" d="M80,130V570H1210"/>', { 0: {}, ...CUT }); s.t('Time', 1210, 602, 'sm e dim', 0, 3); s.t('Value', 94, 146, 'sm dim', 0, 3);
+      P.forEach((p, i) => s.g('<circle class="solid-a" r="8"/>', { [p.x < 500 ? 0 : 1]: p, ...CUT }, { d: p.x < 500 ? i * 15 : (i - 20) * 28 }));
+      s.pen('M100,450H500', 0, 'sb', 1); s.pen('M100,450H1190', 1, 'sb', 3);
+      s.t('batch model', 1185, 490, 'e bold tb', 1, 3);
       let w = 450; const line = P.map((p) => { w += .3 * (p.y - w); return `${p.x},${w.toFixed(1)}`; });
-      s.pen('M' + line.join('L'), 2, 'sc'); s.svg.lastElementChild.style.strokeWidth = 6;
-      s.t('online model', 1185, 172, 'e bold tc', 2);
-      s.g('<path class="s n" d="M0,0V-140m-9,14l9,-14l9,14M0,0m-9,-14l9,14l9,-14"/>', { 1: { x: 960, y: 435 } }); s.t('error', 980, 375, '', 1);
+      s.pen('M' + line.join('L'), 2, 'sc', 3); s.svg.lastElementChild.style.strokeWidth = 6;
+      s.t('online model', 1185, 172, 'e bold tc', 2, 3);
+      s.g('<path class="s n" d="M0,0V-140m-9,14l9,-14l9,14M0,0m-9,-14l9,14l9,-14"/>', { 1: { x: 960, y: 435 }, ...CUT }); s.t('error', 980, 375, '', 1, 3);
+
+      // New data arrives: the tree is replaced by another tree, the network keeps its shape and only its weights move.
+      const tree = (dots, links) => `<path class="s n" d="${links.map(([a, b]) => `M${dots[a].slice(0, 2)}L${dots[b].slice(0, 2)}`).join('')}"/>${dots.map(([x, y, c]) => (c ? `<rect class="s ${c}" x="${x - 17}" y="${y - 17}" width="34" height="34"/>` : `<circle class="s" cx="${x}" cy="${y}" r="19"/>`)).join('')}`;
+      const A = [[0, -100], [-60, 0, 'a'], [60, 0], [15, 100, 'b'], [105, 100, 'a']], B = [[0, -100], [-60, 0], [60, 0], [-95, 100, 'b'], [-30, 100, 'a'], [30, 100, 'b'], [95, 100, 'a']];
+      const L = [[-72, [-80, 0, 80]], [0, [-80, 0, 80]], [72, [-40, 40]]], W = [2, 5, 1.5, 6, 2, 3, 1.5, 4, 7, 3, 6, 2, 5, 1.5, 4], V = [4, 3, 2.5, 7, 1.5, 5, 2.5, 2, 6, 5, 4, 3, 7, 2.5, 2];
+      const net = (w, c) => { let i = 0; return [0, 1].map((k) => L[k][1].map((y) => L[k + 1][1].map((v) => `<path class="s n ${c}" style="stroke-width:${w[i++]}" d="M${L[k][0]},${y}L${L[k + 1][0]},${v}"/>`).join('')).join('')).join('') + L.map(([x, ys]) => ys.map((y) => `<circle class="s" cx="${x}" cy="${y}" r="19"/>`).join('')).join(''); };
+      s.t('Batch: decision tree', 325, 165, 'lg m tb', 3); s.t('Online: neural network', 950, 165, 'lg m tc', 3);
+      [[tree(A, [[0, 1], [0, 2], [2, 3], [2, 4]]), tree(B, [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6]]), 155, 'a new tree', 'tb'], [net(W, ''), net(V, 'sc'), 780, 'same network, new weights', 'tc']].forEach(([one, two, x, t, c], i) => {
+        const late = i * 1300;
+        s.g(one, { 3: { x, y: 345 } }, { d: late });
+        s.g('<path class="s n" d="M-45,0H45m-14,-10l14,10l-14,10"/><text class="sm m" y="-22">new data</text>', { 3: { x: x + 170, y: 345 } }, { d: late + 400 });
+        s.g(two, { 3: { x: x + 340, y: 345 } }, { d: late + 800 });
+        s.g(`<text class="m bold ${c}">${t}</text>`, { 3: { x: x + 170, y: 535 } }, { d: late + 800 });
+      });
     },
   });
 
