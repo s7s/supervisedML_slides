@@ -25,7 +25,7 @@
 
   S.push({
     id: 'from-emails-to-a-rule', title: 'A rule draws a line between past examples', steps: Emails.steps,
-    notes: 'Ask the room for a rule before each click. First we know only the day, so weekend means spam. Then the size gives a second rule that works equally well: 10 KB or more is spam. Email day and email size are features: any property we can use to decide. Last, combine both. Number the days from Monday 0 to Sunday 6 and add the size. If the total is 12 or more, we say spam.',
+    notes: 'Ask the room for a rule before each click. First we know only the day, so weekend means spam. Then we forget the day and look only at the size. It gives a second rule that works equally well: 10 KB or more is spam. Email day and email size are features: any property we can use to decide. Last, combine both, so now we need two axes. Number the days from Monday 0 to Sunday 6 and add the size. If the total is 12 or more, we say spam.',
     draw(s) {
       s.svg.classList.add('plot');
       s.section.insertBefore(Object.assign(document.createElement('p'), { className: 'eq' }), s.say).dataset.eq = '';

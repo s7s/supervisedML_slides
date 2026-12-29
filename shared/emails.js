@@ -48,8 +48,9 @@
     for (let s = 0; s <= MAX; s += o.gridStep || 10) el('line', { x1: X(-0.5), x2: X(6.5), y1: Y(s), y2: Y(s) }, grid);
     if (o.gridCols) for (let d = 0; d <= 7; d++) el('line', { x1: X(d - 0.5), x2: X(d - 0.5), y1: Y(0), y2: Y(MAX) }, grid);
 
-    const axisX = el('g', { class: 'axis' }, svg), axisY = el('g', { class: 'axis' }, svg), nums = el('g', { class: 'axis num' }, svg);
+    const axisX = el('g', { class: 'axis' }, svg), axisY = el('g', { class: 'axis' }, svg), upright = el('g', { class: 'axis' }, svg), nums = el('g', { class: 'axis num' }, svg);
     el('line', { class: 'base', x1: X(-0.5), x2: X(6.5), y1: Y(0), y2: Y(0) }, axisX);
+    el('line', { class: 'base', x1: X(-0.5), x2: X(-0.5), y1: Y(0), y2: Y(MAX) }, upright); // the axis line when size is the only feature
     DAYS.forEach((t, d) => {
       el('text', { x: X(d), y: Y(0) + 28, 'text-anchor': 'middle' }, axisX).textContent = t;
       el('text', { x: X(d), y: Y(0) + 52, 'text-anchor': 'middle' }, nums).textContent = d;
@@ -75,6 +76,9 @@
 
     // Emails that share a day sit side by side, with their number on the outer side.
     const place = [[0, 1], [-15, -1], [0, 1], [16, 1], [16, 1], [0, 1], [0, 1], [0, 1], [15, 1], [0, 1]];
+    // With only the size, emails too close to sit above each other move to the next column.
+    const column = [], room = (o.dot * 2 - 6) / (Y(0) - Y(1));
+    EMAILS.map((m, i) => i).sort((a, b) => EMAILS[a].s - EMAILS[b].s).forEach((i, k, all) => { let c = 0; while (all.slice(0, k).some((j) => column[j] === c && EMAILS[i].s - EMAILS[j].s < room)) c++; column[i] = c; });
     const dots = EMAILS.map((m, i) => {
       const g = el('g', { class: 'dot ' + (m.spam ? 'spam' : 'ham') }, svg);
       el('path', { class: 'glyph', d: o.glyph(m.spam, o.dot) }, g);
@@ -90,7 +94,7 @@
     el('rect', { x: -19, y: -13, width: 38, height: 26, rx: o.mailRx ?? 3 }, mail);
     el('path', { d: 'M-19,-11L0,4L19,-11' }, mail);
 
-    // Everything that moves is one flat list of numbers: 10 dots (x, y), mail (x, y, o), curve (4), opacities (6).
+    // Everything that moves is one flat list of numbers: 10 dots (x, y), mail (x, y, o), curve (4), opacities (9).
     const FREE = 23 + 4;
     let cur = null, raf = 0;
     const draw = (v) => {
@@ -104,6 +108,7 @@
       spamField.setAttribute('d', path([...p, [b, -40 - F], [a, -40 - F]]) + 'Z');
       [fields, line, axisX, axisY, nums, grid].forEach((e, i) => { e.style.opacity = v[FREE + i]; });
       dots.forEach((d) => { d.under.style.opacity = v[FREE + 6]; d.side.style.opacity = v[FREE + 7]; });
+      upright.style.opacity = v[FREE + 8];
     };
     const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const go = (to, instant) => {
@@ -130,12 +135,15 @@
         EMAILS.forEach((m, i) => {
           if (layout === 'inbox') v.push(X(-0.5) + ((i + 0.5) / 10) * (X(6.5) - X(-0.5)), Y(16));
           else if (layout === 'day') { const n = (seen[m.d] = (seen[m.d] || 0) + 1); v.push(X(m.d), Y(0) - (n - 0.35) * (o.dot * 2 + 8)); }
+          else if (layout === 'size') v.push(X(-0.5) + 50 + column[i] * (o.dot * 2 + 52), Y(m.s));
           else v.push(X(m.d) + place[i][0] * (o.spread || 1), Y(m.s));
+          const out = layout === 'size' ? 1 : place[i][1];
+          for (const [k, w] of Object.entries({ x: out * (o.dot + 7), y: i === 1 && out < 0 ? -8 : 6, 'text-anchor': out > 0 ? 'start' : 'end' })) dots[i].side.setAttribute(k, w);
           dots[i].side.textContent = side ? side(m) : dots[i].side.textContent;
         });
         const at = mailAt || [6, 34];
         v.push(X(at[0]) - 28, Y(at[1]), mailAt ? 1 : 0, ...(curve || rule('sum').c));
-        v.push(field, boundary, ax, ay, num, ay, layout === 'inbox' ? 1 : 0, side ? 1 : 0);
+        v.push(field, boundary, ax, ay, num, Math.min(ax, ay), layout === 'inbox' ? 1 : 0, side ? 1 : 0, layout === 'size' ? 1 : 0);
         mail.classList.toggle('spam', !!mailSpam);
         mail.classList.toggle('ham', !mailSpam);
         go(v, instant);
@@ -156,11 +164,12 @@
     { say: 'Bob’s last ten emails. Four of them were spam.', eq: {}, plot: { layout: 'inbox', ax: 0, ay: 0 } },
     { say: 'Sort them by day. The day is our first feature.', eq: { a: 'day' }, plot: { layout: 'day', ay: 0 } },
     { say: 'A rule appears: weekend emails are spam.', eq: { a: 'day', cmp: '≥', val: 'Sat', out: 1 }, plot: { layout: 'day', ay: 0, curve: rule('weekend').c, field: 1, boundary: 1 } },
-    { say: 'Lift each email to its size in KB. That is a second feature.', eq: { b: 'size' }, plot: { side: (m) => m.s, curve: rule('weekend').c } },
-    { say: 'A different rule fits just as well: 10 KB or more is spam.', eq: { b: 'size', cmp: '≥', val: '10', out: 1 }, plot: { side: (m) => m.s, curve: rule('size').c, field: 1, boundary: 1 } },
-    { say: 'Now use both. Number the days 0 to 6 and add the size.', eq: { a: 'day', plus: 1, b: 'size' }, plot: { side: (m) => `${m.d}+${m.s}`, curve: rule('size').c, num: 1 } },
-    { say: 'Ham scores 9 or less, spam 21 or more. A cut at 12 tilts the line.', eq: { a: 'day', plus: 1, b: 'size', cmp: '≥', val: '12', out: 1 }, plot: { side: sum, curve: rule('sum').c, field: 1, boundary: 1, num: 1 } },
-    { say: 'A new email: Sunday, 19 KB. It scores 25, so we predict spam.', eq: { a: '6', plus: 1, b: '19', cmp: '≥', val: '12', out: 1 }, plot: { side: sum, curve: rule('sum').c, field: 1, boundary: 1, num: 1, mailAt: [6, 19], mailSpam: true } },
+    { say: 'Forget the day. Sort them by size in KB, our second feature.', eq: { b: 'size' }, plot: { layout: 'size', ax: 0, side: (m) => m.s, curve: rule('weekend').c } },
+    { say: 'A different rule fits just as well: 10 KB or more is spam.', eq: { b: 'size', cmp: '≥', val: '10', out: 1 }, plot: { layout: 'size', ax: 0, side: (m) => m.s, curve: rule('size').c, field: 1, boundary: 1 } },
+    { say: 'Now use both features. Each email also moves to its day.', eq: { a: 'day', plus: 'and', b: 'size' }, plot: { side: (m) => m.s, curve: rule('size').c } },
+    { say: 'Number the days 0 to 6, and add the size.', eq: { a: 'day', plus: '+', b: 'size' }, plot: { side: (m) => `${m.d}+${m.s}`, curve: rule('size').c, num: 1 } },
+    { say: 'Ham scores 9 or less, spam 21 or more. A cut at 12 tilts the line.', eq: { a: 'day', plus: '+', b: 'size', cmp: '≥', val: '12', out: 1 }, plot: { side: sum, curve: rule('sum').c, field: 1, boundary: 1, num: 1 } },
+    { say: 'A new email: Sunday, 19 KB. It scores 25, so we predict spam.', eq: { a: '6', plus: '+', b: '19', cmp: '≥', val: '12', out: 1 }, plot: { side: sum, curve: rule('sum').c, field: 1, boundary: 1, num: 1, mailAt: [6, 19], mailSpam: true } },
   ];
 
   function animation(section, opt) {
