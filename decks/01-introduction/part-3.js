@@ -342,15 +342,13 @@
   });
 
   S.push({
-    tight: true, at: ['Reinforcement'], id: 'learning-a-game', title: 'Reinforcement learning: a game without a teacher', steps: 4,
+    tight: true, at: ['Reinforcement'], id: 'learning-a-game', title: 'Reinforcement learning: a game without a teacher', steps: 3,
     film: { id: 'y6x5z-H_zO4', title: 'Super Mario Bros played by a reinforcement learning neural network', ratio: 4 / 3 },
-    say: ['The car copied a human driver. This player has no teacher, so its first tries fail.', 'After many tries it finds its own way, sometimes with risks a person would not take.', 'It ignores the coins, because the reward was only to stay alive and move forward.', 'A real one: a program that learned to play Super Mario Bros by reinforcement learning.'],
-    notes: 'People hacked the game Super Mario and let the computer play it with reinforcement learning, first with random moves. Notice the difference from the car: the car model learned from a person, so it copies how that person drives. Here the program learns from its own experience, so it may do things you would not do, and it takes risks. It also does not collect the gold, because nobody put gold in the reward. The last step plays the video. It is 23 minutes long, so show a short part and press again to move on.',
+    say: ['The car copied a human driver. This player has no teacher, so its first tries fail.', 'After many tries it finds its own way, sometimes with risks a person would not take.', 'A real one: a program that learned to play Super Mario Bros by reinforcement learning.'],
+    notes: 'People hacked the game Super Mario and let the computer play it with reinforcement learning, first with random moves. Notice the difference from the car: the car model learned from a person, so it copies how that person drives. Here the program learns from its own experience, so it may do things you would not do, and it takes risks. The last step plays the video. It is 23 minutes long, so show a short part and press again to move on.',
     draw(s) {
       s.g('<path class="s fa" d="M-40,520H470V680H-40ZM610,520H860V680H610ZM980,520H1330V680H980Z" style="stroke:var(--a)"/><path class="s" d="M250,520v-60h64v60Z"/><path class="s" d="M690,520v-110h64v110Z"/>');
       s.g('<path class="s n" d="M0,0V-190"/><path class="s b" d="M0,-190L76,-160L0,-130Z"/>', { 0: { x: 1170, y: 520 } });
-      [[800, 275], [890, 235], [980, 275]].forEach(([x, y]) => { s.g('<circle class="s" r="19"/><path class="s n" d="M0,-8V8"/>', { 0: { x, y } }); s.g('<circle class="s n sb" r="34"/>', { 2: { x, y } }); });
-      s.t('coins: no reward', 1250, 262, 'tb e', 2);
       s.pen('M90,475H200Q280,330 350,475H440Q500,430 540,600', 0, 'sb', 1);
       s.pen('M90,475H200Q280,330 350,475H430Q540,310 640,475L650,475Q720,240 790,475H830Q920,320 1010,475H1130', 1, 'sa');
       s.g(Pic.robot, { 0: { x: 540, y: 585, k: .8, r: 70 }, 1: { x: 1110, y: 482, k: .85, r: 0 } });
