@@ -117,23 +117,21 @@
   });
 
   S.push({
-    at: ['Unsupervised', 'Anomaly detection'], id: 'anomaly-detection', title: 'Anomaly and novelty detection: spot the odd one', steps: 4,
-    say: ['A camera in a car records only normal rides. The model learns what normal looks like.', 'A new moment close to what it has seen: no alert.', 'Something it has never seen: alert. Drag the point to try. This is novelty detection.', 'Anomaly detection is close, but here the training data may already hide a few odd cases.'],
-    notes: 'Suppose we want to notice violence inside a car. We put a camera there and record normal rides, the ordinary things that happen. When the new events look like the old ones, the model stays quiet. When it sees something strange, it raises an alert, and a security person looks at the screen. We never told it what violence is. Learning from clean data is called novelty detection. In anomaly detection, the training data may already contain some outliers.',
+    at: ['Unsupervised', 'Anomaly detection'], id: 'anomaly-detection', title: 'Anomaly detection: spot the odd one', steps: 3,
+    say: ['A camera in a car records many normal rides. The model learns what normal looks like.', 'A new moment close to what it has seen: no alert.', 'Something far from normal is an anomaly: alert. Drag the point to try.'],
+    notes: 'Suppose we want to notice violence inside a car. We put a camera there and record normal rides, the ordinary things that happen. When the new events look like the old ones, the model stays quiet. When it sees something strange, it raises an alert, and a security person looks at the screen. We never told it what violence is. This is anomaly detection.',
     draw(s) {
       const r = Deck.random(15), R = 50, pts = Array.from({ length: 42 }, () => blob(r, 440, 370, 125, 78)).filter((p) => p.y > 150 && p.y < 560 && p.x > 215);
       s.g('<path class="s n sl" d="M90,130V590H1190"/>'); s.t('Noise in the car', 104, 146, 'sm dim'); s.t('Movement', 1190, 622, 'sm e dim');
-      s.g(pts.map((p) => `<circle class="fa" cx="${p.x}" cy="${p.y}" r="${R}"/>`).join(''), { 0: {}, 3: { o: 0 } });
+      s.g(pts.map((p) => `<circle class="fa" cx="${p.x}" cy="${p.y}" r="${R}"/>`).join(''), { 0: {} });
       pts.forEach((p) => s.g('<circle class="solid-a" r="9"/>', { 0: p }));
-      [[880, 230], [960, 500], [190, 190]].forEach(([x, y]) => s.g('<circle class="solid-a" r="9"/><circle class="s n sb" r="28"/>', { 3: { x, y } }, { d: 250 }));
-      s.t('already in the data', 920, 300, 'm tb', 3);
-      const me = s.g('<circle r="44" fill="transparent"/><path class="s" style="stroke-width:5" d="M0,-20L20,0L0,20L-20,0Z"/>', { 1: { x: 470, y: 340 }, 3: { o: 0 } });
-      const word = s.g('<text class="lg m"></text>', { 1: { x: 1000, y: 200 }, 3: { o: 0 } }).firstElementChild, body = me.children[1];
+      const me = s.g('<circle r="44" fill="transparent"/><path class="s" style="stroke-width:5" d="M0,-20L20,0L0,20L-20,0Z"/>', { 1: { x: 470, y: 340 } });
+      const word = s.g('<text class="lg m"></text>', { 1: { x: 1000, y: 200 } }).firstElementChild, body = me.children[1];
       const put = (x, y, instant) => {
         x = Math.max(110, Math.min(1190, x)); y = Math.max(140, Math.min(580, y));
         const odd = Math.min(...pts.map((p) => dist(p, { x, y }))) > R;
         me.style.transition = instant ? 'none' : ''; me.style.transform = `translate(${x}px,${y}px)`;
-        word.textContent = odd ? 'Alert: this is new' : 'Normal'; word.style.fill = odd ? 'var(--b)' : 'var(--a)';
+        word.textContent = odd ? 'Alert: anomaly' : 'Normal'; word.style.fill = odd ? 'var(--b)' : 'var(--a)';
         body.style.fill = odd ? 'var(--b)' : 'var(--ground)';
       };
       s.drag(me, (x, y) => put(x, y, true));
