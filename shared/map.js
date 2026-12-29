@@ -91,7 +91,8 @@ window.Maps = (() => {
       for (const d of p.list) {
         const [b, leaf] = d.at || [];
         if (b && branches[branches.length - 1]?.name !== b) branches.push({ name: b, icon: d.icon, lead: d.lead, next: d.next, first: d, leaves: [] });
-        if (leaf) branches[branches.length - 1].leaves.push(leaf);
+        const leaves = branches[branches.length - 1]?.leaves;
+        if (leaf && !leaves.includes(leaf)) leaves.push(leaf); // two slides can share a leaf
       }
       scenes.push({ ...map(topics, topics.indexOf(p)), part: p.name });
       for (const d of p.list) {
