@@ -171,32 +171,63 @@
   });
 
   S.push({
-    tight: true, at: ['Unsupervised', 'Dimensionality reduction'], id: 't-sne', title: 't-SNE: see what a classifier has learned', steps: 6, thumb: 4,
-    say: ['A model learned to read digits. This picture is new to it.', 'Just before the answer, it describes the picture with 32 numbers: its embedding.', 'We have 240 pictures. We cannot draw 32 axes, so each one starts at a random place.', 't-SNE moves the points until pictures with similar embeddings are neighbours.', 'Now add the labels. Most groups are one digit: the model learned to separate them.', 'This 1 landed next to the 7s. The model also reads it as a 7.'],
-    notes: 'This is a real example of dimensionality reduction. A small classifier was trained on pictures of digits, in many fonts. It is right 95 percent of the time on fonts it has never seen. We take the numbers from its last hidden layer, just before the answer. These numbers are called an embedding. t-SNE squeezes the 32 numbers to two and tries to keep neighbours together. It does not see the labels. We add them after, to check. Clear groups mean that the model has learned useful features. Points in the wrong group show where it gets confused. Be careful: the size of a group and the distance between two groups do not mean much.',
+    tight: true, at: ['Unsupervised', 'Dimensionality reduction'], id: 't-sne', title: 't-SNE: see what a classifier has learned', steps: 7, thumb: 5,
+    say: ['A classifier, trained on many photos like those in ImageNet, names what it sees.', 'Just before the answer, it describes the picture with many numbers: its embedding.', 'Now take many pictures. t-SNE first puts each one at a random place.', 'The two dogs have similar embeddings, so they pull together. The car is different, so it is pushed away.', 'After many small moves, similar pictures are neighbours.', 'Add the class names. Groups match classes, and dogs are nearer to cats than to cars.', 'This cat landed among the dogs. The model may confuse it with a dog.'],
+    notes: 'This is a drawn example, not real results. ImageNet is a famous set of photos with many classes. A classifier trained on it turns each photo into a long list of numbers, often about two thousand, just before the answer. This list is called an embedding. We cannot draw two thousand axes. t-SNE gives each picture only two numbers, x and y, so that pictures with similar embeddings are close on the page. It starts from random places and moves the points little by little. It does not see the class names. We add them after, to check. Clear groups mean that the model has learned useful features. A picture in the wrong group shows where the model may get confused. Be careful: the size of a group and the distance between far groups do not mean much.',
     draw(s) {
-      const D = window.DIGITS, at = (f, i) => [640 + D.frames[f][i * 2] * .56, 345 + D.frames[f][i * 2 + 1] * .225], top = D.frames.length - 1;
-      const pic = (x, k) => `<rect class="s" x="${-8 * k - 5}" y="${-8 * k - 5}" width="${16 * k + 10}" height="${16 * k + 10}"/>${[...x].map((c, i) => c === '0' ? '' : `<rect x="${(i % 16 - 8) * k}" y="${((i >> 4) - 8) * k}" width="${k + .4}" height="${k + .4}" style="fill:var(--ink);opacity:${(parseInt(c, 16) / 15).toFixed(2)}"/>`).join('')}`;
-      const gone = { 2: { o: 0 } }, col = [[0, 5], [90, 4], [180, 3]].map(([x, n]) => Array.from({ length: n }, (_, i) => [x, (i - (n - 1) / 2) * 62]));
-      s.g(pic(D.one.x, 13), { 0: { x: 170, y: 340 }, ...gone });
-      s.g(`<path class="s n sl" style="stroke-width:1.5" d="${[0, 1].map((k) => col[k].map((p) => col[k + 1].map((q) => `M${p}L${q}`).join('')).join('')).join('')}"/>${col.flat().map(([x, y]) => `<circle class="s a" cx="${x}" cy="${y}" r="17"/>`).join('')}<text class="m bold" x="90" y="205">classifier</text>`, { 0: { x: 400, y: 340 }, ...gone });
-      s.pen(arrow(300, 340, 362), 0, '', 2); s.pen(arrow(615, 340, 1075), 0, '', 1); s.pen(arrow(615, 340, 675), 1, '', 2); s.pen(arrow(1032, 340, 1090), 1, '', 2);
-      s.t('5', 1145, 372, 'xl m ta', 0, 2);
-      const to = at(0, D.one.i);
-      s.g(`${D.one.e.map((v, i) => `<text class="sm e" x="${-86 + (i % 4) * 82}" y="${-138 + (i >> 2) * 40}">${v.toFixed(1)}</text>`).join('')}<text class="m bold" y="205">embedding</text>`, { 1: { x: 850, y: 340 }, 2: { x: to[0], y: to[1], k: .05, o: 0 } });
-      // Every digit is written with its own number, so colour only helps to see the groups.
-      const HUES = ['--a', '--ink', '--b', '--a', '--b', '--c', '--a', '--c', '--b', '--c'], map = s.g('', { 2: {} }), NSV = 'http://www.w3.org/2000/svg';
-      const marks = [...D.label].map((d) => { const g = document.createElementNS(NSV, 'g'); g.innerHTML = `<circle class="none" r="8"/><text class="sm m bold" y="9" style="fill:var(${HUES[d]})">${d}</text>`; map.append(g); return g; });
-      let pos = 0;
-      const put = () => { const f = Math.min(top - 1, Math.floor(pos)), u = pos - f; marks.forEach((e, i) => { const p = at(f, i), q = at(f + 1, i); e.setAttribute('transform', `translate(${(p[0] + (q[0] - p[0]) * u).toFixed(1)},${(p[1] + (q[1] - p[1]) * u).toFixed(1)})`); }); };
-      s.on((n, instant) => {
-        const from = pos, end = n > 2 ? top : 0;
-        marks.forEach((e) => { e.firstChild.style.opacity = n > 3 ? 0 : 1; e.lastChild.style.opacity = n > 3 ? 1 : 0; });
-        s.tween(Math.abs(end - from) * 450, (q) => { pos = from + (end - from) * q; put(); }, instant || end === from || n < 2);
+      const wheels = (x, y) => [-x, x].map((v) => `<circle class="s" cx="${v}" cy="${y}" r="9"/>`).join('');
+      const ICON = {
+        dog: Pic.dog, cat: Pic.cat,
+        bird: '<path class="s fc" d="M-46,12L-16,4Q-16,-32 14,-32Q30,-32 32,-18L48,-12L32,-6Q30,28 0,28Q-22,28 -46,12Z"/><circle class="ink" cx="18" cy="-18" r="4.500"/><path class="s n" d="M-10,6Q8,16 14,-4"/>',
+        plane: '<path class="s fa" transform="rotate(60)" d="M0,-46Q8,-36 8,-14L46,12V22L8,12L6,30L18,40V46L0,42L-18,46V40L-6,30L-8,12L-46,22V12L-8,-14Q-8,-36 0,-46Z"/>',
+        car: `<path class="s fc" d="M-44,16V-2L-28,-6L-14,-26H14L28,-6L44,-2V16Z"/>${wheels(23, 17)}`,
+        truck: `<path class="s fb" d="M-46,-30H8V16H-46ZM8,-12H28L44,2V16H8Z"/>${wheels(25, 17)}`,
+      };
+      // Where each group ends, and where its name goes. The places are drawn by hand, not calculated.
+      const GROUP = { dog: [200, 235, 'ta', 200, 128], cat: [440, 300, 'tb', 440, 408], bird: [225, 480, 'tc', 395, 500], plane: [710, 225, 'ta', 710, 128], car: [830, 465, 'tc', 660, 480], truck: [1080, 330, 'tb', 1080, 222] };
+      const r = Deck.random(11), P = [], EACH = 13, clear = (x, y, key, d) => P.every((p) => !p[key] || Math.hypot(p[key][0] - x, p[key][1] - y) > d);
+      Object.keys(GROUP).forEach((k) => { for (let i = 0; i < EACH; i++) P.push({ k }); });
+      const pick = (k, i) => P.filter((p) => p.k === k)[i], odd = pick('cat', 0), D1 = pick('dog', 0), D2 = pick('dog', 1), C = pick('car', 0);
+      odd.b = [232, 262]; D1.a = [330, 330]; D2.a = [800, 270]; C.a = [905, 400];
+      P.forEach((p) => {
+        const [cx, cy] = GROUP[p.k];
+        for (let i = 0; !p.b; i++) { const x = cx + Deck.normal(r) * 52, y = cy + Deck.normal(r) * 32; if (Math.abs(x - cx) < 125 && Math.abs(y - cy) < 72 && clear(x, y, 'b', i < 400 ? 42 : 34)) p.b = [x, y]; }
+        for (let i = 0; !p.a; i++) { const x = 70 + r() * 1140, y = 135 + r() * 425; if (clear(x, y, 'a', i < 400 ? 62 : 45)) p.a = [x, y]; }
       });
-      const o = at(top, D.odd.i);
-      s.g('<circle class="s n" style="stroke-width:5" r="24"/>', { 5: { x: o[0], y: o[1] } }); s.pen(`M1130,238L${o[0] + 9},${o[1] - 26}`, 5);
-      s.g(pic(D.odd.x, 7), { 5: { x: 1140, y: 172 } }); s.t('a 1 in a heavy font', 1055, 165, 'e bold', 5); s.t('the model says 7', 1055, 203, 'e', 5);
+      const gone = { 2: { o: 0 } }, col = [[0, 5], [90, 4], [180, 3]].map(([x, n]) => Array.from({ length: n }, (_, i) => [x, (i - (n - 1) / 2) * 62]));
+      s.g(`<rect class="s" x="-108" y="-108" width="216" height="216"/><g transform="translate(0,6) scale(1.900)">${Pic.dog}</g>`, { 0: { x: 170, y: 340 }, ...gone });
+      s.g(`<path class="s n sl" style="stroke-width:1.5" d="${[0, 1].map((k) => col[k].map((p) => col[k + 1].map((q) => `M${p}L${q}`).join('')).join('')).join('')}"/>${col.flat().map(([x, y]) => `<circle class="s a" cx="${x}" cy="${y}" r="17"/>`).join('')}<text class="m bold" x="90" y="205">classifier</text>`, { 0: { x: 400, y: 340 }, ...gone });
+      s.pen(arrow(300, 340, 362), 0, '', 2); s.pen(arrow(615, 340, 1040), 0, '', 1); s.pen(arrow(615, 340, 675), 1, '', 2); s.pen(arrow(985, 340, 1040), 1, '', 2);
+      s.t('dog', 1140, 362, 'xl m ta', 0, 2);
+      const N = [0, 1.3, .2, .8, 0, 2.1, 0, .4, .9, 1.7, 0, .1, .6, 0, 1.1, 0, 2.4, .3];
+      s.g(`${N.map((v, i) => `<text class="sm e" x="${-52 + (i % 3) * 82}" y="${-124 + Math.floor(i / 3) * 44}">${v.toFixed(1)}</text>`).join('')}<text class="m bold" x="10" y="140">…</text><text class="m bold" y="205">embedding</text>`, { 1: { x: 840, y: 340 }, 2: { x: D1.a[0], y: D1.a[1], k: .05, o: 0 } });
+
+      const map = s.g('', { 2: {} }), NSV = 'http://www.w3.org/2000/svg', few = [D1, D2, C], HUES = { ta: 'var(--a)', tb: 'var(--b)', tc: 'var(--c)' };
+      P.forEach((p) => {
+        p.e = document.createElementNS(NSV, 'g'); p.e.innerHTML = ICON[p.k]; p.late = r() * .35; map.append(p.e);
+        if (p.k === 'cat') p.e.lastChild.remove();
+        p.e.querySelectorAll('.s').forEach((q) => { q.style.strokeWidth = 4; });
+      });
+      let pos = 0, near = 0;
+      const put = () => P.forEach((p) => {
+        const u = Math.max(0, Math.min(1, (pos - p.late) / .65)), q = u * u * (3 - 2 * u), k = .36 + (few.includes(p) ? near * .5 : 0);
+        p.e.setAttribute('transform', `translate(${(p.a[0] + (p.b[0] - p.a[0]) * q).toFixed(1)},${(p.a[1] + (p.b[1] - p.a[1]) * q).toFixed(1)}) scale(${k.toFixed(3)})`);
+      });
+      s.on((n, instant) => {
+        // Before the names are added, every picture has the same plain colour, because t-SNE does not see them.
+        ['--af', '--bf', '--cf'].forEach((v) => { if (n < 5) map.style.setProperty(v, 'var(--ground)'); else map.style.removeProperty(v); });
+        P.forEach((p) => { p.e.style.transition = instant ? 'none' : 'opacity .5s'; p.e.style.opacity = n === 3 && !few.includes(p) ? .1 : 1; p.e.querySelectorAll('.s').forEach((q) => { q.style.stroke = n > 4 ? HUES[GROUP[p.k][2]] : ''; }); });
+        const p0 = pos, n0 = near, p1 = n > 3 ? 1 : 0, n1 = n === 3 ? 1 : 0;
+        s.tween(p0 === p1 ? 500 : 3200, (q) => { pos = p0 + (p1 - p0) * q; near = n0 + (n1 - n0) * Math.min(1, q * (p0 === p1 ? 1 : 6)); put(); }, instant || n < 2 || (p0 === p1 && n0 === n1));
+      });
+      // An arrow from one point towards another.
+      const go = ([x, y], [u, v], from, to) => { const l = Math.hypot(u - x, v - y), a = (u - x) / l, c = (v - y) / l, X = x + a * to, Y = y + c * to; return `M${x + a * from},${y + c * from}L${X},${Y}M${X - a * 14 - c * 10},${Y - c * 14 + a * 10}L${X},${Y}L${X - a * 14 + c * 10},${Y - c * 14 - a * 10}`; };
+      const away = [C.a[0] * 2 - D2.a[0], C.a[1] * 2 - D2.a[1]];
+      s.pen(go(D1.a, D2.a, 62, 190), 3, 'sa', 4); s.pen(go(D2.a, D1.a, 62, 190), 3, 'sa', 4); s.pen(go(C.a, away, 52, 150), 3, 'sb', 4);
+      s.t('similar: pull', 560, 245, 'm bold ta', 3, 4); s.t('different: push', 1000, 390, 'bold tb', 3, 4);
+      Object.entries(GROUP).forEach(([k, g]) => s.t(k, g[3], g[4], `m bold ${g[2]}`, 5));
+      s.g('<circle class="s n" style="stroke-width:5" r="27"/>', { 6: { x: odd.b[0], y: odd.b[1] } });
+      s.t('drawn example, not real results', 1220, 62, 'sm e dim', 2);
     },
   });
 
