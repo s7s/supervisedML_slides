@@ -78,23 +78,27 @@
     at: ['Unsupervised', 'Clustering'], next: 'Next: unsupervised learning', lead: 'Supervised learning had the answers. Now the data comes without labels.',
     icon: '<circle class="none" cx="-22" cy="-14" r="9"/><circle class="none" cx="-4" cy="-26" r="9"/><circle class="none" cx="-2" cy="-4" r="9"/><circle class="none" cx="20" cy="16" r="9"/><circle class="none" cx="32" cy="-2" r="9"/>',
     id: 'clustering', title: 'Clustering finds groups without labels', steps: 3,
-    say: ['Emails with no labels, placed by size and number of recipients. Do you see groups?', 'Each centre collects the nearest emails, then moves to their middle, until nothing changes.', 'It gives as many groups as you ask for. Choosing the number is our job.'],
-    notes: 'Now the model gets features without labels. It says these look alike and those look alike, but it does not know what they are. If I plot my emails and they fall into groups, I can call each one a cluster. Ask for other examples: ads are a good one. If you start watching certain ads, you get more from the same group. Use the buttons to ask for two, three or four groups. The points are invented.',
+    say: ['More emails from Bob, by day and size, but with no labels. Do you see groups?', 'Each centre collects the nearest emails, then moves to their middle, until nothing changes.', 'It gives as many groups as you ask for. Choosing the number is our job.'],
+    notes: 'Now the model gets features without labels. It says these look alike and those look alike, but it does not know what they are. If I plot my emails and they fall into groups, I can call each one a cluster. Ask for other examples: ads are a good one. If you start watching certain ads, you get more from the same group. Use the buttons to ask for two, three or four groups. The axes are the same as in Bob’s graph. Inside a day, further right means later that day. The emails are invented.',
     draw(s) {
-      const r = Deck.random(7), pts = [[330, 480], [600, 250], [930, 420]].flatMap(([x, y]) => Array.from({ length: 16 }, () => blob(r, x, y, 62, 42)));
-      s.g('<path class="s n sl" d="M110,130V580H1190"/>'); s.t('Size', 1190, 612, 'sm e dim'); s.t('Recipients', 126, 146, 'sm dim');
-      const dots = pts.map((p) => s.g(`<path class="none" d="${MARK[0]}"/>`, { 0: p }).firstElementChild);
+      const X = (d) => 144 + (d + .5) * 152, Y = (k) => 545 - k * 13.8, r = Deck.random(7), pts = [];
+      [[.6, 6], [2.9, 22], [5.4, 13]].forEach(([d, k]) => { for (let n = 0; n < 13;) { const p = blob(r, X(d), Y(k), 78, 46); if (p.x > 170 && p.x < 1184 && p.y > 146 && p.y < 526 && pts.every((q) => Math.abs(q.x - p.x) > 36 || Math.abs(q.y - p.y) > 26)) { pts.push(p); n++; } } });
+      s.g(`<g class="grid">${[5, 10, 15, 20, 25, 30].map((k) => `<line x1="144" x2="1208" y1="${Y(k)}" y2="${Y(k)}"/>`).join('')}${[0, 1, 2, 3, 4, 5, 6, 7].map((d) => `<line x1="${X(d - .5)}" x2="${X(d - .5)}" y1="${Y(0)}" y2="${Y(30)}"/>`).join('')}</g><g class="axis"><line class="base" x1="144" x2="1208" y1="545" y2="545"/></g>`);
+      ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].forEach((d, i) => s.t(d, X(i), 575, 'sm m dim')); s.t('Day', 134, 575, 'sm e dim');
+      [0, 10, 20, 30].forEach((k) => s.t(k === 30 ? '30 KB' : k, 134, Y(k) + 7, 'sm e dim')); s.g('<text class="sm m dim" transform="rotate(-90)">Size</text>', { 0: { x: 72, y: 338 } });
+      const LOOK = [['--ground', '--a'], ['--b', '--ink'], ['--cf', '--c'], ['--line', '--ink']]; // groups differ in lightness, not only in colour
+      const dots = pts.map((p) => s.g('<path d="M-17,-12H17V12H-17ZM-17,-11L0,3L17,-11" style="stroke-width:2.5;stroke-linejoin:round"/>', { 0: p }).firstElementChild);
       const mids = [0, 1, 2, 3].map((i) => { const e = s.g(`<path class="s n" style="stroke-width:7" d="M-18,-18L18,18M18,-18L-18,18"/>`); return e; });
-      const ctl = s.html('<p class="ctl" style="right:70px;top:116px">Groups: <button type="button">2</button><button type="button">3</button><button type="button">4</button></p>'), bs = [...ctl.querySelectorAll('button')];
+      const ctl = s.html('<p class="ctl" style="right:70px;top:42px">Groups: <button type="button">2</button><button type="button">3</button><button type="button">4</button></p>'), bs = [...ctl.querySelectorAll('button')];
       let timer = 0;
       const paint = (c, own) => {
-        own.forEach((k, i) => { dots[i].setAttribute('d', MARK[k < 0 ? 0 : k]); dots[i].setAttribute('class', k < 0 ? 'none' : HUE[k]); });
+        own.forEach((k, i) => { const [f, l] = k < 0 ? ['--ground', '--dim'] : LOOK[k]; dots[i].dataset.group = k; dots[i].style.fill = `var(${f})`; dots[i].style.stroke = `var(${l})`; });
         mids.forEach((e, i) => { e.style.opacity = c[i] ? 1 : 0; if (c[i]) e.style.transform = `translate(${c[i].x}px,${c[i].y}px)`; });
       };
       const run = (k, instant) => {
         clearTimeout(timer);
         bs.forEach((b) => b.setAttribute('aria-pressed', +b.textContent === k));
-        let c = [[500, 520], [640, 470], [760, 520], [560, 170]].slice(0, k).map(([x, y]) => ({ x, y })), own = pts.map(() => -1);
+        let c = [[480, 500], [600, 440], [800, 500], [560, 170]].slice(0, k).map(([x, y]) => ({ x, y })), own = pts.map(() => -1);
         if (!k) return paint([], own);
         const step = () => {
           const next = pts.map((p) => c.reduce((b, q, i) => (dist(p, q) < dist(p, c[b]) ? i : b), 0)), done = next.every((v, i) => v === own[i]);
