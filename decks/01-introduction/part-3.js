@@ -209,7 +209,6 @@
       s.on((n, instant) => { const from = pos, to = n > 1 ? 1 : 0; s.tween(3200, (q) => { pos = from + (to - from) * q; put(); }, instant || from === to); });
       Object.entries(GROUP).forEach(([k, g]) => s.g(`<text class="m bold ${g[2]}">${k}</text>`, { 2: { x: g[3], y: g[4] } }, { d: 2600 }));
       s.t('untrained model', 1220, 62, 'e bold', 1, 2); s.t('trained model', 1220, 62, 'e bold', 2);
-      s.t('drawn example, not real results', 1220, 677, 'sm e dim', 1);
     },
   });
 

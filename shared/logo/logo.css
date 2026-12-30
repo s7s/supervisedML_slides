@@ -1,8 +1,11 @@
-/* The s7s academy logo in the corner of every slide, in every deck.
+/* The s7s academy logo, in the corner of every slide and above the title of the main page.
    To remove it: delete the line  @import url("logo/logo.css");  at the top of shared/deck.css. Nothing else depends on it.
    To hide it on one slide, add its id to the list at the end. */
-html[data-mode="light"] { --logo: url("corner-logo/corner-logo-for-light-background.svg"); }
-html[data-mode="dark"] { --logo: url("corner-logo/corner-logo-for-dark-background.svg"); }
+html[data-mode="light"] { --logo: url("corner-logo/corner-logo-for-light-background.svg"); --logo-line: url("one-line-logo/one-line-logo-for-light-background.svg"); }
+html[data-mode="dark"] { --logo: url("corner-logo/corner-logo-for-dark-background.svg"); --logo-line: url("one-line-logo/one-line-logo-for-dark-background.svg"); }
+/* The main page. Delete this rule to remove the logo only there. */
+.first > div::before { content: ""; display: block; width: 220px; aspect-ratio: 838 / 293; margin: -8px 0 14px -8px; background: var(--logo-line) 0 0 / contain no-repeat; }
+/* The slides */
 .reveal .slides::after { content: ""; position: absolute; z-index: 1; right: 14px; bottom: 16px; width: 68px; height: 63px; background: var(--logo) center / contain no-repeat; pointer-events: none; transition: opacity .25s; }
 /* A phone held upright: the bottom belongs to the menu and home icons, so the logo goes to the top. */
 .tall .reveal .slides::after { inset: calc(4px + var(--spare) * .1) auto auto 32px; width: calc(48px + var(--spare) * .08); height: calc(44px + var(--spare) * .08); background-position: 0 0; }
@@ -12,4 +15,4 @@ html:not(.tall):has(.open:focus-visible, .home:focus-visible, .theme:focus-visib
 @media (pointer: coarse) and (max-aspect-ratio: 21/10) { :is(.awake, .windowed):not(.tall) .reveal .slides::after { opacity: 0; } }
 /* Slides whose picture fills that corner. */
 .reveal .slides:has(> #from-emails-to-a-rule.present)::after,
-html:not(.tall) .reveal .slides:has(> :is(#t-sne, #learning-a-game, #walk-down-in-the-dark).present)::after { opacity: 0; }
+html:not(.tall) .reveal .slides:has(> :is(#learning-a-game, #walk-down-in-the-dark).present)::after { opacity: 0; }
