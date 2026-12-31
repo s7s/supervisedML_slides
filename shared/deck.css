@@ -165,3 +165,11 @@ html.turned { overscroll-behavior: none; }
 .turned .menu[open] { animation-name: menu-turned; }
 @keyframes menu-turned { from { opacity: 0; } }
 .turned .tip { left: auto; right: 14px; top: 14px; bottom: auto; transform: none; }
+
+/* The first and the last slide (bookends.js) */
+html[data-mode="light"] { --mark: #2a004e; --scan: #f14a00; } html[data-mode="dark"] { --mark: #fff; --scan: #ff6a2b; }
+.bookend h2 { opacity: 0; }
+.bookend .cut { fill: none; stroke: var(--ink); stroke-width: 6; }
+.mark path { fill: var(--mark); } .mark .scan { fill: var(--scan); }
+.reveal .bookend .word { fill: var(--mark); font-weight: 700; letter-spacing: -.035em; } .reveal .bookend .small { fill: var(--dim); font-size: 40px !important; }
+.reveal .slides:has(> .bookend.present)::after { opacity: 0 !important; }

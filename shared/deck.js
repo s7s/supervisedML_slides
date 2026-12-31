@@ -347,6 +347,11 @@
   }
   function start(scenes) {
     window.Maps?.add(scenes);
+    if (window.Bookends) {
+      const { part } = scenes[0];
+      delete scenes[0].part; // the first group of the slide menu starts with the intro
+      scenes.unshift({ ...Bookends.open(), part }); scenes.push(Bookends.end());
+    }
     const root = document.documentElement, slides = document.querySelector('.slides');
     const made = new Map(scenes.map((d) => { const m = scene(d); slides.append(m.section); return [m.section, m]; }));
     const theme = (t) => { root.dataset.mode = t; try { localStorage.setItem('ml-mode', t); } catch {} };
