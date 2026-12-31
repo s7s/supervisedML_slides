@@ -1,6 +1,6 @@
 /* The opening and the end of every lecture, drawn in the page so they stay sharp and follow light and dark mode.
    - Bookends.open()  about 4 seconds over the first slide: points, a line that separates them, the logo, the name of the lecture.
-                      Any tap, click, swipe or key skips it. It does not play after a reload or from a link to a later slide.
+                      It stays there until a tap, click, swipe or key, which also skips the rest of it. It does not play after a reload or from a link to a later slide.
    - Bookends.end()   the last slide of every lecture. In lecture 10 the ten drawings come together first.
    To remove both, delete the line of this file in the index.html of each lecture. */
 window.Bookends = (() => {
@@ -55,6 +55,7 @@ window.Bookends = (() => {
   // Short lines, so the name of a lecture can be large beside the logo.
   const wrap = (t) => t.split(' ').reduce((l, w) => { const last = l[l.length - 1]; if (last && (last + ' ' + w).length <= 11) l[l.length - 1] = last + ' ' + w; else l.push(w); return l; }, []);
 
+  /* Resolves when the opening is complete, or earlier when someone moves on. */
   function open(first) {
     const [, number, title] = document.title.match(/^(\d+)\. (.*?) \|/) || [], how = performance.getEntriesByType('navigation')[0]?.type;
     if (!title || still.matches || (how && how !== 'navigate') || /[?&]receiver/.test(location.search) || !['', '#/', '#/' + first].includes(location.hash)) return Promise.resolve();
@@ -62,7 +63,7 @@ window.Bookends = (() => {
     box.dataset.preventSwipe = '';
     document.body.append(box);
     const svg = box.firstElementChild, sides = svg.querySelector('.sides'), cut = svg.querySelector('.cut'), points = [...svg.children].slice(2);
-    const L = 1.95, END = 4.4, mark = logo(svg, { at: L, words: wrap(title), small: 'Lecture ' + number, move: .85 });
+    const L = 1.95, END = 4, mark = logo(svg, { at: L, words: wrap(title), small: 'Lecture ' + number, move: .85 });
     const slope = -Math.atan2(300, 340) * 180 / Math.PI, tries = [[.3, 62], [.7, -30], [.8, -30], [1.1, 14], [1.16, 14], [1.4, 0]]; // the line tries a few positions, as on the main page
     const angle = (t) => { let v = 62; for (let i = 1; i < tries.length; i++) if (t >= tries[i - 1][0]) v = mix(tries[i - 1][1], tries[i][1], both(part(t, tries[i - 1][0], tries[i][0] - tries[i - 1][0]))); return slope + v; };
     const draw = (t) => {
@@ -75,18 +76,18 @@ window.Bookends = (() => {
         set(points[i], { transform: `translate(${mix(x, CX + tx * K, g)},${mix(y, CY + ty * K, g)}) scale(${Math.max(0, born) * mix(1, .6, g) * (1 - .25 * wrong)})`, opacity: (1 - .68 * wrong) * (1 - part(t, L + .2, .2)) });
       });
       mark(t);
-      box.style.opacity = 1 - part(t, END, .35);
     };
     return new Promise((done) => {
       let raf = 0, t0 = 0, from = null;
-      const stop = () => { cancelAnimationFrame(raf); box.remove(); removeEventListener('keydown', key, true); done(); };
+      // The next press already belongs to the slide, even while the opening fades.
+      const stop = () => { cancelAnimationFrame(raf); removeEventListener('keydown', key, true); box.classList.add('gone'); setTimeout(() => box.remove(), 350); done(); };
       const key = (e) => { if (['Escape', 'Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(e.key) || e.ctrlKey || e.metaKey || e.altKey || /^F\d+$/.test(e.key)) return; e.preventDefault(); e.stopImmediatePropagation(); stop(); };
       addEventListener('keydown', key, true);
       box.addEventListener('click', stop);
       // A swipe is not a click.
       box.addEventListener('touchstart', (e) => { from = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
       box.addEventListener('touchend', (e) => { const t = e.changedTouches[0]; if (from && Math.hypot(t.clientX - from[0], t.clientY - from[1]) > 12) stop(); });
-      const go = (now) => { t0 ||= now; const t = (now - t0) / 1000; if (t > END + .35) return stop(); draw(t); raf = requestAnimationFrame(go); };
+      const go = (now) => { t0 ||= now; const t = (now - t0) / 1000; draw(t); if (t > END) return done(); raf = requestAnimationFrame(go); };
       draw(0); raf = requestAnimationFrame(go);
     });
   }
