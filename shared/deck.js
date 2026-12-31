@@ -282,11 +282,11 @@
   const wake = (ms) => { const list = document.documentElement.classList; list.add('awake'); clearTimeout(hide); hide = setTimeout(() => list.remove('awake'), ms); };
 
   /* On a touch screen, a tap moves on and a tap on the left quarter goes back. reveal.js handles swipes. */
-  function touch() {
+  function touch(opened) {
     let finger = false, from = [0, 0];
     if (matchMedia('(pointer: coarse)').matches) {
       const tip = Object.assign(document.createElement('p'), { className: 'tip', textContent: 'Tap or swipe to move. Swipe up or pinch in for the menu.' });
-      document.body.append(tip); setTimeout(() => tip.remove(), 4000); wake(4000);
+      opened.then(() => { document.body.append(tip); setTimeout(() => tip.remove(), 4000); wake(4000); });
       // In a turned lecture a swipe runs down the screen, which must not pull the page to reload it.
       addEventListener('touchmove', (e) => { if (turned && down && !two && e.cancelable) e.preventDefault(); }, { capture: true, passive: false });
       // Pinch in: two fingers come closer. Not while the page is zoomed, because then it means zooming back out.
@@ -347,12 +347,14 @@
   }
   function start(scenes) {
     window.Maps?.add(scenes);
+    if (window.Bookends) scenes.push(Bookends.end());
     const root = document.documentElement, slides = document.querySelector('.slides');
     const made = new Map(scenes.map((d) => { const m = scene(d); slides.append(m.section); return [m.section, m]; }));
     const theme = (t) => { root.dataset.mode = t; try { localStorage.setItem('ml-mode', t); } catch {} };
     const flip = () => theme(root.dataset.mode === 'dark' ? 'light' : 'dark');
 
     fullScreen();
+    const opened = window.Bookends ? Bookends.open(scenes[0].id) : Promise.resolve();
     // Clicker keys always move the deck, even right after someone used a demo.
     addEventListener('keydown', (e) => {
       if (menu.keys(e)) return;
@@ -366,7 +368,7 @@
     document.addEventListener('click', (e) => { if (e.detail) e.target.closest('button')?.blur(); });
     document.querySelector('.theme').addEventListener('click', flip);
     const menu = slideMenu(scenes, flip);
-    touch();
+    touch(opened);
 
     // A narrow window gets a tall frame: title, picture and caption under each other. A phone held upright gets the normal frame, turned.
     const frame = () => {

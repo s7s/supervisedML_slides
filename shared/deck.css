@@ -165,3 +165,14 @@ html.turned { overscroll-behavior: none; }
 .turned .menu[open] { animation-name: menu-turned; }
 @keyframes menu-turned { from { opacity: 0; } }
 .turned .tip { left: auto; right: 14px; top: 14px; bottom: auto; transform: none; }
+
+/* The opening over the first slide, and the last slide (bookends.js) */
+html[data-mode="light"] { --mark: #2a004e; --scan: #f14a00; } html[data-mode="dark"] { --mark: #fff; --scan: #ff6a2b; }
+.opening { position: fixed; inset: 0; z-index: 60; overflow: hidden; background: var(--ground); touch-action: none; }
+.opening svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.opening .cut { fill: none; stroke: var(--ink); stroke-width: 6; }
+.mark path { fill: var(--mark); } .mark .scan { fill: var(--scan); }
+.opening .word, .reveal .ending .word { fill: var(--mark); font-family: var(--body); font-weight: 700; letter-spacing: -.035em; }
+.opening .small { fill: var(--dim); font: 500 40px var(--body); }
+.ending h2 { opacity: 0; }
+.reveal .slides:has(> .ending.present)::after { opacity: 0 !important; }
