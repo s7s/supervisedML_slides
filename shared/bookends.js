@@ -55,13 +55,14 @@ window.Bookends = (() => {
   // Short lines, so the name of a lecture can be large beside the logo.
   const wrap = (t) => t.split(' ').reduce((l, w) => { const last = l[l.length - 1]; if (last && (last + ' ' + w).length <= 11) l[l.length - 1] = last + ' ' + w; else l.push(w); return l; }, []);
 
-  // Runs draw(seconds) from the start each time the slide opens, until `length`. The slide menu shows the finished picture.
+  /* Runs draw(seconds) from the start each time the slide opens, until `length`.
+     Until then the slide keeps its first moment, so the finished picture never flashes while the page loads. The slide menu shows the finished picture. */
   function play(s, length, draw) {
-    let done = false;
+    let now = still.matches ? 99 : 0;
     s.section.classList.add('bookend'); s.say.remove();
-    s.on(() => draw(99));
-    s.arrive(() => { done = still.matches; if (!done) draw(0); });
-    s.loop((t) => { if (done) return; draw(t); done = t > length; });
+    s.on(() => draw(s.section.getRootNode() === document ? now : 99));
+    s.arrive(() => { if (!still.matches) draw(now = 0); });
+    s.loop((t) => { if (now < 99) draw(now = t > length ? 99 : t); });
   }
 
   /* The first slide. The page title gives the number and the name of the lecture. */
