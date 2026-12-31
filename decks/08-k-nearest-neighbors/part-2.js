@@ -12,7 +12,7 @@
     notes: 'The first two steps are the same as before. Only the third step changes: we take the average and not the majority. This is the only place in the course where we draw regression without an axis for the label. I want to see which points are near, and near is about the features only. So I draw the features only, and I write the price next to the point. Add the five prices and divide by five. It is 1,100 divided by five.',
     draw(s) {
       const g = Plot.axes(s, { x: 80, y: 130, w: 720, h: 440, xs: [0, 10], ys: [0, 6.11] }), ids = Knn.near(HX, HQ, 5), w = web(s, g, HX); w.show(HQ, ids); s.on((n) => { w.e.style.transition = 'opacity .5s'; w.e.style.opacity = n > 1 ? 1 : 0; });
-      [['size', 800, 602, 'e'], ['number of rooms', 96, 148, '']].forEach(([t, x, y, c]) => { [[0, 1], [2, 99]].forEach(([a, b]) => s.t(t, x, y, `sm dim ${c}`, a, b)); s.t(t, x, y, `bold tc ${c}`, 1, 2); });
+      [['size', 800, 602, 'e'], ['number of rooms', 80, 116, '']].forEach(([t, x, y, c]) => { [[0, 1], [2, 99]].forEach(([a, b]) => s.t(t, x, y, `sm dim ${c}`, a, b)); s.t(t, x, y, `bold tc ${c}`, 1, 2); });
       HOMES.forEach(([x, y, p], i) => { const on = ids.includes(i), X = g.X(x), Y = g.Y(y); s.g(HOUSE, { 0: { x: X, y: Y }, 3: { o: on ? 1 : .3 } }, { d: i * 25 }); if (on) s.t(p, X + (x < HQ[0] ? -36 : 36), Y + 12, `bold ta ${x < HQ[0] ? 'e' : ''}`, 3); }); s.g(NEW, { 2: { x: g.X(HQ[0]), y: g.Y(HQ[1]) } });
       ids.map((i) => HOMES[i][2]).sort().forEach((p, i) => s.t(i ? '+ ' + p : p, i ? 850 : 881, 190 + i * 52, 'lg', 3)); s.pen('M850,420H985', 4, ''); s.t('1100 / 5', 850, 475, 'lg', 4); s.t('= 220', 850, 535, 'lg tc', 4);
     },
