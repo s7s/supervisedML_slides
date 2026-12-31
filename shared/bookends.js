@@ -1,7 +1,7 @@
-/* The opening and the end of every lecture, drawn in the page so they stay sharp and follow light and dark mode.
-   - Bookends.open()  about 4 seconds over the first slide: points, a line that separates them, the logo, the name of the lecture.
-                      It stays there until a tap, click, swipe or key, which also skips the rest of it. It does not play after a reload or from a link to a later slide.
-   - Bookends.end()   the last slide of every lecture. In lecture 10 the ten drawings come together first.
+/* The first and the last slide of every lecture, drawn in the page so they stay sharp and follow light and dark mode.
+   - Bookends.open()  points, a line that separates them, the logo, then the name of the lecture. About 4 seconds, then it waits.
+   - Bookends.end()   the logo and "Thank you". In lecture 10 the ten drawings come together first.
+   Both play each time their slide opens, and a press moves on at any moment, as on every slide.
    To remove both, delete the line of this file in the index.html of each lecture. */
 window.Bookends = (() => {
   // The logo in its parts: frame, s, 7, s, smile, academy. From shared/logo/full-logo.
@@ -55,41 +55,40 @@ window.Bookends = (() => {
   // Short lines, so the name of a lecture can be large beside the logo.
   const wrap = (t) => t.split(' ').reduce((l, w) => { const last = l[l.length - 1]; if (last && (last + ' ' + w).length <= 11) l[l.length - 1] = last + ' ' + w; else l.push(w); return l; }, []);
 
-  /* Resolves when the opening is complete, or earlier when someone moves on. */
-  function open(first) {
-    const [, number, title] = document.title.match(/^(\d+)\. (.*?) \|/) || [], how = performance.getEntriesByType('navigation')[0]?.type;
-    if (!title || still.matches || (how && how !== 'navigate') || /[?&]receiver/.test(location.search) || !['', '#/', '#/' + first].includes(location.hash)) return Promise.resolve();
-    const box = Object.assign(document.createElement('div'), { className: 'opening', innerHTML: `<svg viewBox="0 0 1280 720" aria-hidden="true"><g class="sides"><rect class="fb" x="-2000" y="-2000" width="4000" height="2000"/><rect class="fa" x="-2000" width="4000" height="2000"/></g><path class="cut" d="M-1600,0H1600" pathLength="1" stroke-dasharray="1 2"/>${POINTS.map(([, , blue]) => (blue ? '<circle r="11.5" class="solid-a"/>' : '<rect x="-10" y="-10" width="20" height="20" class="solid-b"/>')).join('')}</svg>` });
-    box.dataset.preventSwipe = '';
-    document.body.append(box);
-    const svg = box.firstElementChild, sides = svg.querySelector('.sides'), cut = svg.querySelector('.cut'), points = [...svg.children].slice(2);
-    const L = 1.95, END = 4, mark = logo(svg, { at: L, words: wrap(title), small: 'Lecture ' + number, move: .85 });
-    const slope = -Math.atan2(300, 340) * 180 / Math.PI, tries = [[.3, 62], [.7, -30], [.8, -30], [1.1, 14], [1.16, 14], [1.4, 0]]; // the line tries a few positions, as on the main page
-    const angle = (t) => { let v = 62; for (let i = 1; i < tries.length; i++) if (t >= tries[i - 1][0]) v = mix(tries[i - 1][1], tries[i][1], both(part(t, tries[i - 1][0], tries[i][0] - tries[i - 1][0]))); return slope + v; };
-    const draw = (t) => {
-      const deg = angle(t), rad = deg * Math.PI / 180, turn = `translate(640,360) rotate(${deg})`;
-      set(sides, { transform: turn, opacity: .55 * out(part(t, 1.3, .2)) * (1 - part(t, 1.6, .25)) });
-      set(cut, { transform: turn, 'stroke-dashoffset': 1 - both(part(t, .25, .3)), opacity: t < .26 ? 0 : 1 - part(t, 1.6, .2) });
-      POINTS.forEach(([x, y, blue, tx, ty], i) => {
-        const wait = (i * 37 % 78) / 78, born = back(part(t, wait * .45, .3)), g = both(part(t, 1.5 + wait * .15, .5));
-        const wrong = t > .5 && t < 1.45 ? Math.min(1, Math.max(0, (blue ? -1 : 1) * (-(x - 640) * Math.sin(rad) + (y - 360) * Math.cos(rad)) / 26)) : 0;
-        set(points[i], { transform: `translate(${mix(x, CX + tx * K, g)},${mix(y, CY + ty * K, g)}) scale(${Math.max(0, born) * mix(1, .6, g) * (1 - .25 * wrong)})`, opacity: (1 - .68 * wrong) * (1 - part(t, L + .2, .2)) });
-      });
-      mark(t);
+  // Runs draw(seconds) from the start each time the slide opens, until `length`. The slide menu shows the finished picture.
+  function play(s, length, draw) {
+    let done = false;
+    s.section.classList.add('bookend'); s.say.remove();
+    s.on(() => draw(99));
+    s.arrive(() => { done = still.matches; if (!done) draw(0); });
+    s.loop((t) => { if (done) return; draw(t); done = t > length; });
+  }
+
+  /* The first slide. The page title gives the number and the name of the lecture. */
+  function open() {
+    const [, number, title] = document.title.match(/^(\d+)\. (.*?) \|/);
+    return {
+      id: 'intro', title, menu: 'Intro', steps: 1,
+      notes: 'The intro plays by itself, then waits. Welcome everyone, and press when you are ready to start.',
+      draw({ svg, ...s }) {
+        svg.innerHTML = `<g class="sides"><rect class="fb" x="-2000" y="-2000" width="4000" height="2000"/><rect class="fa" x="-2000" width="4000" height="2000"/></g><path class="cut" d="M-1600,0H1600" pathLength="1" stroke-dasharray="1 2"/>${POINTS.map(([, , blue]) => (blue ? '<circle r="11.5" class="solid-a"/>' : '<rect x="-10" y="-10" width="20" height="20" class="solid-b"/>')).join('')}`;
+        const sides = svg.querySelector('.sides'), cut = svg.querySelector('.cut'), points = [...svg.children].slice(2);
+        const L = 1.95, mark = logo(svg, { at: L, words: wrap(title), small: 'Lecture ' + number, move: .85 });
+        const slope = -Math.atan2(300, 340) * 180 / Math.PI, tries = [[.3, 62], [.7, -30], [.8, -30], [1.1, 14], [1.16, 14], [1.4, 0]]; // the line tries a few positions, as on the main page
+        const angle = (t) => { let v = 62; for (let i = 1; i < tries.length; i++) if (t >= tries[i - 1][0]) v = mix(tries[i - 1][1], tries[i][1], both(part(t, tries[i - 1][0], tries[i][0] - tries[i - 1][0]))); return slope + v; };
+        play(s, 4, (t) => {
+          const deg = angle(t), rad = deg * Math.PI / 180, turn = `translate(640,360) rotate(${deg})`;
+          set(sides, { transform: turn, opacity: .55 * out(part(t, 1.3, .2)) * (1 - part(t, 1.6, .25)) });
+          set(cut, { transform: turn, 'stroke-dashoffset': 1 - both(part(t, .25, .3)), opacity: t < .26 ? 0 : 1 - part(t, 1.6, .2) });
+          POINTS.forEach(([x, y, blue, tx, ty], i) => {
+            const wait = (i * 37 % 78) / 78, born = back(part(t, wait * .45, .3)), g = both(part(t, 1.5 + wait * .15, .5));
+            const wrong = t > .5 && t < 1.45 ? Math.min(1, Math.max(0, (blue ? -1 : 1) * (-(x - 640) * Math.sin(rad) + (y - 360) * Math.cos(rad)) / 26)) : 0;
+            set(points[i], { transform: `translate(${mix(x, CX + tx * K, g)},${mix(y, CY + ty * K, g)}) scale(${Math.max(0, born) * mix(1, .6, g) * (1 - .25 * wrong)})`, opacity: (1 - .68 * wrong) * (1 - part(t, L + .2, .2)) });
+          });
+          mark(t);
+        });
+      },
     };
-    return new Promise((done) => {
-      let raf = 0, t0 = 0, from = null;
-      // The next press already belongs to the slide, even while the opening fades.
-      const stop = () => { cancelAnimationFrame(raf); removeEventListener('keydown', key, true); box.classList.add('gone'); setTimeout(() => box.remove(), 350); done(); };
-      const key = (e) => { if (['Escape', 'Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(e.key) || e.ctrlKey || e.metaKey || e.altKey || /^F\d+$/.test(e.key)) return; e.preventDefault(); e.stopImmediatePropagation(); stop(); };
-      addEventListener('keydown', key, true);
-      box.addEventListener('click', stop);
-      // A swipe is not a click.
-      box.addEventListener('touchstart', (e) => { from = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
-      box.addEventListener('touchend', (e) => { const t = e.changedTouches[0]; if (from && Math.hypot(t.clientX - from[0], t.clientY - from[1]) > 12) stop(); });
-      const go = (now) => { t0 ||= now; const t = (now - t0) / 1000; draw(t); if (t > END) return done(); raf = requestAnimationFrame(go); };
-      draw(0); raf = requestAnimationFrame(go);
-    });
   }
 
   /* The last slide. Lecture 10 loads lectures.js, so there the ten drawings appear and come together in the logo. */
@@ -99,17 +98,12 @@ window.Bookends = (() => {
       id: 'the-end', title: words.join(' '), steps: 1,
       notes: all ? 'The end of the course. Leave this on the screen while you take the last questions.' : 'The end of the lecture. Leave this on the screen while you take questions.',
       draw(s) {
-        s.section.classList.add('ending'); s.say.remove();
         const L = all ? 2.1 : .3, pictures = (all || []).map((m) => { const e = s.g(`<g transform="translate(-160,-90)">${m}</g>`); e.classList.remove('act'); e.removeAttribute('style'); return e; });
         const mark = logo(s.svg, { at: L, words });
-        const draw = (t) => {
+        play(s, L + 3, (t) => {
           pictures.forEach((e, i) => { const g = both(part(t, 1.5 + i * .02, .55)), k = back(part(t, .05 + i * .065, .35)); e.style.transform = `translate(${mix(173 + (i % 5) * 233, CX, g)}px,${mix(i < 5 ? 247 : 473, CY, g)}px) scale(${Math.max(0, k) * mix(.7, .08, g)})`; e.style.opacity = Math.min(1, Math.max(0, k * 3)) * (1 - part(g, .75, .25)); });
           mark(t);
-        };
-        let done = false;
-        s.on(() => draw(99));
-        s.arrive(() => { done = still.matches; if (!done) draw(0); });
-        s.loop((t) => { if (done) return; draw(t); done = t > L + 3; });
+        });
       },
     };
   }
