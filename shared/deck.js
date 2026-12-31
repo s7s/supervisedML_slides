@@ -81,6 +81,22 @@
     e.preventDefault(); over.location.href = e.currentTarget.href;
   }
 
+  /* On a phone held upright, a lecture that the browser cannot turn is drawn sideways: its top is at the right edge of the screen.
+     These give the size of the lecture, and where a finger is, as the reader of the lecture sees them. */
+  let turned = false;
+  const size = () => (turned ? [innerHeight, innerWidth] : [innerWidth, innerHeight]);
+  const place = (e) => (turned ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY]);
+  /* Where a finger or the mouse is inside a picture, in the picture's own units. */
+  function pointIn(svg, e) {
+    if (turned) {
+      // Safari's getScreenCTM leaves out the turn, so measure from the picture's box on the screen.
+      const b = svg.getBoundingClientRect(), v = svg.viewBox.baseVal, k = Math.min(b.height / v.width, b.width / v.height);
+      return [v.x + v.width / 2 + (e.clientY - b.top - b.height / 2) / k, v.y + v.height / 2 - (e.clientX - b.left - b.width / 2) / k];
+    }
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    return [p.x, p.y];
+  }
+
   function scene(def) {
     const section = document.createElement('section');
     section.id = def.id;
@@ -137,7 +153,7 @@
       loop(fn) { tick = fn; },
       /* Runs fn when the slide opens. */
       arrive(fn) { arrive = fn; },
-      point(e) { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return [p.x, p.y]; },
+      point: (e) => pointIn(svg, e),
       drag(e, move) {
         let on = false;
         e.classList.add('grab'); e.dataset.preventSwipe = '';
@@ -221,8 +237,8 @@
     if (course) for (const a of [home, box.querySelector('.top a')]) a.addEventListener('click', (e) => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); course.home(); } });
     let drawn = false;
     const links = [...box.querySelectorAll('[data-i]')];
-    document.addEventListener('fullscreenchange', () => {
-      if (!box.open || !document.fullscreenElement) return;
+    for (const type of Stage.events) document.addEventListener(type, () => {
+      if (!box.open || !Stage.full()) return;
       const top = box.scrollTop, had = document.activeElement;
       box.close();
       // Full screen started while the menu was opening, which puts the page above it. Bring the menu back on top.
@@ -269,18 +285,21 @@
   function touch() {
     let finger = false, from = [0, 0];
     if (matchMedia('(pointer: coarse)').matches) {
-      const tip = Object.assign(document.createElement('p'), { className: 'tip', textContent: innerWidth < innerHeight && !document.fullscreenEnabled ? 'Tap or swipe to move. Swipe up or pinch in for the menu. Turn the phone for a bigger picture.' : 'Tap or swipe to move. Swipe up or pinch in for the menu.' });
+      const tip = Object.assign(document.createElement('p'), { className: 'tip', textContent: 'Tap or swipe to move. Swipe up or pinch in for the menu.' });
       document.body.append(tip); setTimeout(() => tip.remove(), 4000); wake(4000);
+      // In a turned lecture a swipe runs down the screen, which must not pull the page to reload it.
+      addEventListener('touchmove', (e) => { if (turned && down && !two && e.cancelable) e.preventDefault(); }, { capture: true, passive: false });
       // Pinch in: two fingers come closer. Not while the page is zoomed, because then it means zooming back out.
       const gap = (e) => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
       let two = false, wide = 0, down = null;
-      const upright = (t) => down && Math.abs(t.clientY - down[1]) > Math.abs(t.clientX - down[0]);
+      const moved = (t) => { const [x, y] = place(t); return [x - down[0], y - down[1]]; };
+      const upright = (t) => { if (!down) return false; const [x, y] = moved(t); return Math.abs(y) > Math.abs(x); };
       addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && !e.isPrimary) two = true; }, true);
-      addEventListener('touchstart', (e) => { two = e.touches.length > 1; down = !two && !e.target.closest?.('.menu, [data-prevent-swipe]') ? [e.touches[0].clientX, e.touches[0].clientY] : null; wide = e.touches.length === 2 && !document.querySelector('.menu[open]') && (window.visualViewport?.scale ?? 1) < 1.05 ? gap(e) : 0; }, { capture: true, passive: true });
+      addEventListener('touchstart', (e) => { two = e.touches.length > 1; down = !two && !e.target.closest?.('.menu, [data-prevent-swipe]') ? place(e.touches[0]) : null; wide = e.touches.length === 2 && !document.querySelector('.menu[open]') && (window.visualViewport?.scale ?? 1) < 1.05 ? gap(e) : 0; }, { capture: true, passive: true });
       addEventListener('touchmove', (e) => { if (wide && e.touches.length === 2 && gap(e) < wide - 30) { wide = 0; wake(4000); } }, { capture: true, passive: true });
-      for (const type of ['touchend', 'touchcancel']) addEventListener(type, (e) => { const t = e.changedTouches[0]; if (type === 'touchend' && upright(t) && Math.abs(t.clientY - down[1]) > 40) wake(4000); down = null; if (!e.touches.length) two = false; }, { capture: true, passive: true });
-      // For reveal.js, two fingers or a swipe up or down must not move the slide.
-      for (const type of ['pointermove', 'touchmove']) addEventListener(type, (e) => { if (two || (e.pointerType !== 'mouse' && upright(e.touches?.[0] || e))) e.stopPropagation(); }, { capture: true, passive: true });
+      for (const type of ['touchend', 'touchcancel']) addEventListener(type, (e) => { const t = e.changedTouches[0]; if (type === 'touchend' && down) { const [x, y] = moved(t); if (upright(t)) { if (Math.abs(y) > 40) wake(4000); } else if (turned && !two && Math.abs(x) > 40) x < 0 ? Reveal.next() : Reveal.prev(); } down = null; if (!e.touches.length) two = false; }, { capture: true, passive: true });
+      // For reveal.js, two fingers or a swipe up or down must not move the slide. It does not know about a turned lecture, so there the swipe is read above.
+      for (const type of ['pointermove', 'touchmove']) addEventListener(type, (e) => { if (two || (turned && down) || (e.pointerType !== 'mouse' && upright(e.touches?.[0] || e))) e.stopPropagation(); }, { capture: true, passive: true });
     }
     addEventListener('pointerdown', (e) => { finger = e.pointerType === 'touch'; from = [e.clientX, e.clientY]; }, true);
     // After a tap, browsers keep :hover on the button, and send one mouse event from where the cursor already was.
@@ -294,31 +313,31 @@
     }, true);
     document.querySelector('.reveal').addEventListener('click', (e) => {
       if (!finger || e.target.closest('a, button, input, label, [data-prevent-swipe]') || Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 12) return;
-      if (e.clientX > innerWidth - 70 && e.clientY > innerHeight - 120 && !document.documentElement.classList.contains('awake')) return wake(4000);
-      e.clientX < innerWidth / 4 ? Reveal.prev() : Reveal.next();
+      const [x, y] = place(e), [w, h] = size();
+      if (x > w - 70 && y > h - 120 && !document.documentElement.classList.contains('awake')) return wake(4000);
+      x < w / 4 ? Reveal.prev() : Reveal.next();
     });
   }
 
   /* The deck fills the screen. Browsers allow this only after a press, click, tap or swipe.
      The main page opens a deck in a frame that already fills the screen (window.Course in index.html), because opening a new page ends full screen.
-     Esc or F leaves full screen, and the next move brings it back. iPhones do not offer it to web pages. */
-  // A phone turns to landscape by itself. Browsers allow it only in full screen, and turn the phone back when that ends.
-  const sideways = () => (matchMedia('(pointer: coarse)').matches ? screen.orientation?.lock?.('landscape') : null);
+     Esc or F leaves full screen, and the next move brings it back. What each browser allows is in screen.js. */
   const course = (() => { try { return (parent !== window && parent.Course) || null; } catch { return null; } })();
   function fullScreen() {
     const root = document.documentElement;
     if (/[?&]receiver/.test(location.search)) return;
-    const full = () => (course ? course.full() : !!document.fullscreenElement);
+    const full = () => (course ? course.full() : Stage.full());
     // Out of full screen, a touch screen keeps the corner buttons visible (.windowed in deck.css).
-    const page = course ? parent.document : document, look = () => root.classList.toggle('windowed', !full());
-    look(); page.addEventListener('fullscreenchange', look); addEventListener('pagehide', () => page.removeEventListener('fullscreenchange', look)); addEventListener('pageshow', () => { look(); page.addEventListener('fullscreenchange', look); });
-    if (!root.requestFullscreen) return;
-    const go = () => { if (!full()) (course ? course.fill() : root.requestFullscreen({ navigationUI: 'hide' }).then(sideways)).catch(() => {}); };
+    const page = course ? parent.document : document, look = () => root.classList.toggle('windowed', !full() && !Stage.app());
+    const follow = (how) => { for (const type of Stage.events) page[how](type, look); };
+    look(); follow('addEventListener'); addEventListener('pagehide', () => follow('removeEventListener')); addEventListener('pageshow', () => { look(); follow('addEventListener'); });
+    if (!Stage.can) return;
+    const go = () => { if (!full()) (course ? course.fill() : Stage.enter(root)).catch(() => {}); };
     addEventListener('keydown', (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey || /^F\d+$/.test(e.key) || ['Escape', 'Shift', 'Control', 'Alt', 'Meta', 'Tab', 'PrintScreen', 's', 'S'].includes(e.key)) return;
       if (e.key.toLowerCase() !== 'f') return go();
       e.stopImmediatePropagation(); // reveal.js would also answer F
-      if (full()) course ? course.leave() : document.exitFullscreen(); else go();
+      if (full()) course ? course.leave() : Stage.leave(); else go();
     }, true);
     addEventListener('click', (e) => { if (!e.target.closest?.('a:not([data-i], [data-site])')) go(); }, true);
     // A swipe is not a click, so it needs its own check.
@@ -349,15 +368,18 @@
     const menu = slideMenu(scenes, flip);
     touch();
 
-    // A phone held upright gets a tall frame: title, picture and caption under each other.
+    // A narrow window gets a tall frame: title, picture and caption under each other. A phone held upright gets the normal frame, turned.
     const frame = () => {
-      const w = innerWidth, h = innerHeight, tall = w / h < .8;
+      turned = Stage.turned();
+      const [w, h] = size(), tall = w / h < .8;
       const height = Math.max(1080, Math.round(640 * h / w));
+      root.classList.toggle('turned', turned); root.style.setProperty('--w', w + 'px'); root.style.setProperty('--h', h + 'px');
       root.classList.toggle('tall', tall); root.style.setProperty('--spare', height - 1080 + 'px');
       return tall ? { width: 640, height } : { width: 1280, height: 720 };
     };
-    let size = frame();
-    addEventListener('resize', () => { const f = frame(); if (f.width !== size.width || f.height !== size.height) Reveal.configure(size = f); });
+    let shape = frame();
+    const fit = () => { const f = frame(); if (f.width !== shape.width || f.height !== shape.height) Reveal.configure(shape = f); else Reveal.layout(); };
+    addEventListener('resize', fit); screen.orientation?.addEventListener?.('change', fit); addEventListener('orientationchange', fit);
 
     let now = null;
     const sync = (instant) => {
@@ -372,12 +394,12 @@
     Reveal.on('slidechanged', () => sync(true));
     Reveal.on('fragmentshown', () => sync());
     Reveal.on('fragmenthidden', () => sync());
-    Reveal.initialize({ ...size, scrollActivationWidth: null, margin: 0, center: false, hash: true, controls: false, progress: false, transition: 'fade', transitionSpeed: 'fast', plugins: [RevealNotes] });
+    Reveal.initialize({ ...shape, scrollActivationWidth: null, margin: 0, center: false, hash: true, controls: false, progress: false, transition: 'fade', transitionSpeed: 'fast', plugins: [RevealNotes] });
   }
 
   // Repeatable randomness, so every viewing shows the same data.
   const random = (seed) => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const normal = (r) => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
 
-  window.Deck = { start, random, normal };
+  window.Deck = { start, random, normal, pointIn };
 })();

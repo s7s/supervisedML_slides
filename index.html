@@ -6,6 +6,12 @@
 <meta name="description" content="An interactive course on supervised machine learning, in ten lectures.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="shared/theme.js"></script>
+<script src="shared/screen.js"></script>
+<!-- Added to a phone's home screen, the course opens without browser bars. On an iPhone this is the only way to fill the screen. -->
+<link rel="manifest" href="shared/app.webmanifest">
+<link rel="apple-touch-icon" href="shared/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Supervised ML">
 <link rel="stylesheet" href="shared/deck.css">
 <style>
 html[data-mode="light"] { --card: #fff; } html[data-mode="dark"] { --card: #172530; }
@@ -129,11 +135,11 @@ addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 't' && !e.ctrlK
 /* Opening a new page always ends full screen. So a lecture opens in a frame over this page, which fills the screen from the click itself.
    The address still changes to the lecture and its slide, so links, reload and the Back button work as usual.
    Without full screen (iPhones), or when this page is itself inside another one, a lecture opens as a normal page. */
-const main = location.href, can = document.fullscreenEnabled && window === window.top && location.protocol.startsWith('http');
+const main = location.href, can = Stage.can && window === window.top && location.protocol.startsWith('http');
 let deck = null, watch = 0;
 const show = (url) => {
   hide();
-  deck = Object.assign(document.createElement('iframe'), { className: 'open-deck', title: 'Lecture', allow: 'fullscreen; autoplay; encrypted-media; picture-in-picture', src: url });
+  deck = Object.assign(document.createElement('iframe'), { className: 'open-deck', title: 'Lecture', allowFullscreen: true, allow: 'fullscreen; autoplay; encrypted-media; picture-in-picture', src: url });
   deck.addEventListener('load', () => deck?.contentWindow.focus());
   document.body.append(deck); document.body.style.overflow = 'hidden';
   watch = setInterval(() => {
@@ -147,10 +153,9 @@ const hide = () => {
   try { root.dataset.mode = localStorage.getItem('ml-mode') || root.dataset.mode; } catch {}
 };
 window.Course = {
-  full: () => !!document.fullscreenElement,
-  // Full screen, and landscape on a phone
-  fill: () => deck.requestFullscreen({ navigationUI: 'hide' }).then(() => (matchMedia('(pointer: coarse)').matches ? screen.orientation?.lock?.('landscape') : null)),
-  leave: () => document.exitFullscreen(),
+  full: () => Stage.full(),
+  fill: () => Stage.enter(deck),
+  leave: () => Stage.leave(),
   home() { hide(); history.pushState(null, '', main); },
 };
 if (can) {

@@ -155,3 +155,13 @@ svg.plot { touch-action: none; }
 .theme::before { content: ""; display: block; width: 20px; height: 20px; margin: auto; border: 2px solid; border-radius: 50%; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } .menu[open] { animation: none; } }
 @media (orientation: landscape) { .tip { left: auto; right: 14px; top: 14px; bottom: auto; transform: none; } }
+
+/* A phone held upright, where the browser cannot turn it: the lecture is drawn sideways, with its top at the right edge.
+   --w and --h are the size of the lecture as its reader sees it (deck.js). */
+html.turned { overscroll-behavior: none; }
+.turned body, .turned body.reveal-viewport { position: fixed; left: 0; top: 0; width: var(--w); height: var(--h); transform-origin: 0 0; transform: translateX(var(--h)) rotate(90deg); }
+/* The open menu is above the page, not inside it, so it turns by itself. */
+.turned .menu { --wide: min(540px, var(--w)); inset: 0 auto auto 0; width: var(--wide); height: var(--h); transform-origin: 0 0; transform: translate(var(--h), calc(var(--w) - var(--wide))) rotate(90deg); }
+.turned .menu[open] { animation-name: menu-turned; }
+@keyframes menu-turned { from { opacity: 0; } }
+.turned .tip { left: auto; right: 14px; top: 14px; bottom: auto; transform: none; }
