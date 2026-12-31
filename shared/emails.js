@@ -154,8 +154,8 @@
       ghosts(list) { ghosts.replaceChildren(...list.map((c) => el('path', { d: path(pts(c)) }))); },
       // Pointer position to the nearest day and size.
       pick(e) {
-        const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
-        const d = Math.round(((p.x + 28 - o.l) / (o.w - o.l - o.r)) * 7 - 0.5), s = Math.round(((o.h - o.b - p.y) / (o.h - o.t - o.b)) * MAX);
+        const [x, y] = Deck.pointIn(svg, e);
+        const d = Math.round(((x + 28 - o.l) / (o.w - o.l - o.r)) * 7 - 0.5), s = Math.round(((o.h - o.b - y) / (o.h - o.t - o.b)) * MAX);
         return [Math.max(0, Math.min(6, d)), Math.max(1, Math.min(MAX, s))];
       },
     };
