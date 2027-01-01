@@ -53,33 +53,17 @@
   /* The hand in the middle of a box of this size. */
   const fitted = (h, size, c, r, w) => { const X = h.filter((_, i) => i % 2 === 0), Y = h.filter((_, i) => i % 2), lo = [Math.min(...X), Math.min(...Y)], hi = [Math.max(...X), Math.max(...Y)], k = size / Math.max(hi[0] - lo[0], hi[1] - lo[1]); return hand(h, [-k * (lo[0] + hi[0]) / 2, -k * (lo[1] + hi[1]) / 2, k], c, r, w); };
   S.push({
-    id: 'project-hand-gestures', title: 'Your project: which gesture is it?', steps: 6, tight: true, thumb: 1,
-    say: ['A library finds 21 points on a hand. Your model reads them and names the gesture.', 'There are 18 gestures. You get 25,675 hands, with the points and the name of each one.', 'The same gesture can be anywhere in the photo, and it can be small or large.', 'Move the wrist to zero. Then divide by the distance from the wrist to the tip of the middle finger.', 'Move the hand and change its size. The prepared numbers stay the same.', 'Deliver two things: a notebook that compares your models, and a short video.'],
-    notes: 'This is the project of the course. It is a classification problem with 18 classes. The photos are from the HaGRID dataset, and MediaPipe already found the 21 points of each hand, so the data is one CSV file. Each row has x, y and z for the 21 points, 63 numbers, and the label. The position of the hand in the photo and its size should not change the answer. So subtract the wrist from x and y, and divide x and y by one number, the distance from the wrist to the tip of the middle finger. Do not divide x by the x of the tip: when the finger points straight up, that number is almost zero. The z needs no preparation. Compare at least three models, with accuracy, precision, recall and F1. For the video you need MediaPipe, to find the points in each frame. In its new versions this is the Hand Landmarker; the old mp.solutions is gone. Prepare the points of the video in the same way as the training data. If the answer jumps between frames, show the most common answer of the last frames. Before you send the links, check that they are public.',
+    id: 'project-hand-gestures', title: 'Your project: which gesture is it?', steps: 3, tight: true, thumb: 1,
+    say: ['The input is 21 points on a hand. The output is the name of the gesture.', 'There are 18 gestures. You get 25,675 hands, with the points and the name of each one.', 'Deliver two things: a notebook that compares your models, and a short video.'],
+    notes: 'This is the project of the course. The input is the 21 points of a hand, and the output is the name of the gesture, one of 18. So it is a classification problem. The photos are from the HaGRID dataset. You do not need the photos, because the points are ready in one CSV file, with one row for each hand. You deliver two things. The first is a Colab notebook on GitHub that compares at least three models. The second is a short video where your model names your own gestures. There is a sample video in the project folder. All the details are in the project description, in the same folder.',
     draw(s) {
-      const T = HANDS.typical, still = (e) => { e.style.transition = 'none'; return e; };
+      const T = HANDS.typical;
       s.g(hand(T.peace, [290, 555, 385], 'sa', 15, 5), { 0: {}, 1: { o: 0 } }); s.pen('M500,345H610M594,331L610,345L594,359', 0, 'sl', 1);
-      s.t('peace', 660, 300, 'xl ta', 0, 1); s.t('21 points, each with x, y and z', 660, 375, 'bold', 0, 1); s.t('63 numbers in, one name out', 660, 425, 'dim', 0, 1);
+      s.t('input', 290, 145, 'bold m dim', 0, 1); s.t('output', 660, 215, 'bold dim', 0, 1); s.t('peace', 660, 300, 'xl ta', 0, 1);
       Object.entries(T).forEach(([name, h], i) => s.g(`${fitted(h, 92, ['sa', 'sb', 'sc'][i % 3], 7, 2.5)}<text class="m sm" y="74">${name.replace(/_inverted/, ' inv.').replace(/_/g, ' ')}</text>`, { 1: { x: 155 + (i % 6) * 194, y: 185 + Math.floor(i / 6) * 156 }, 2: { o: 0 } }, { d: i * 25 }));
-      // Left is the photo, right is the same hand after the preparation.
-      const L = { x: 60, y: 175, w: 540, h: 300 }, O = [940, 455], K = 265, PH = [[150, 440, 90], [300, 350, 130], [475, 460, 235]], shapes = [HANDS.peace[0], T.peace, HANDS.peace[1]], C = ['sa', 'sb', 'sc'];
-      s.g(`<rect class="s n sl" x="${L.x}" y="${L.y}" width="${L.w}" height="${L.h}" rx="10"/>`, { 2: {}, 5: { o: 0 } }); s.t('in the photo', L.x, 155, 'bold', 2, 5); s.g(`<rect class="s n sl" x="680" y="${L.y}" width="540" height="${L.h}" rx="10"/><path class="s n sl" style="stroke-width:2" d="M680,${O[1]}H1220M${O[0]},${L.y}V${L.y + L.h}"/>`, { 3: {}, 5: { o: 0 } }); s.t('after the preparation', 680, 155, 'bold', 3, 5);
-      const live = (i) => { const g = s.g(`<path class="s n ${C[i]}" style="stroke-width:3"/><path ${ML.dot(C[i], 9)}/>`, { 2: {}, 5: { o: 0 } }), [p, q] = g.children; still(p); still(q); return [g, (at) => { const P = spots(shapes[i], at); p.setAttribute('d', bones(P)); q.setAttribute('d', ML.dots(P)); return P; }]; };
-      const photo = shapes.map((_, i) => live(i)), ready = shapes.map((_, i) => live(i)), cur = PH.flat(), put = [...PH[1]];
-      const raw = word(s, L.x, 525, 'bold'), done = word(s, 680, 525, 'bold'), num = (v, d) => v.toFixed(d).replace('-', '−');
-      const ctl = s.html(`<div class="ctl" style="left:60px;top:545px;gap:40px">${range('x', 'Move', 110, 500, 300, 1, 240)}${range('k', 'Size', 60, 250, 130, 1, 240)}</div>`), [mx, mk] = ctl.querySelectorAll('input');
-      const play = () => { const [x, y] = photo[1][1](put)[8]; raw.textContent = `index finger: ${Math.round(x - L.x)}, ${Math.round(y - L.y)}`; done.textContent = `index finger: ${num(T.peace[16], 2)}, ${num(T.peace[17], 2)}`; };
-      const draw = () => ready.forEach(([, f], i) => f(cur.slice(3 * i, 3 * i + 3)));
-      [mx, mk].forEach((e) => { free(e); e.addEventListener('input', () => { put[0] = +mx.value; put[2] = +mk.value; put[1] = Math.min(460, 285 + put[2] * .7); play(); }); });
-      s.on((n, instant) => {
-        const four = n === 4; ctl.style.visibility = four ? '' : 'hidden'; raw.style.visibility = done.style.visibility = four ? '' : 'hidden';
-        photo.forEach(([g, f], i) => { g.style.visibility = four && i !== 1 ? 'hidden' : ''; f(PH[i]); }); ready.forEach(([g], i) => { g.style.visibility = n < 3 || (four && i !== 1) ? 'hidden' : ''; });
-        if (four) { mx.value = PH[1][0]; mk.value = PH[1][2]; put.splice(0, 3, ...PH[1]); play(); }
-        Plot.glide(s, cur, n < 3 ? PH.flat() : PH.flatMap(() => [...O, K]), 1100, draw, instant);
-      });
       const V = '<rect class="s n" x="-95" y="-70" width="190" height="140" rx="12"/>', P = '<path class="s n" d="M-55,-75H55V75H-55Z"/><path class="s n sa" d="M-30,-40H30M-30,-12H30"/><path class="s n sb" d="M-30,45V25M-5,45V10M20,45V30"/>';
-      s.g(P, { 5: { x: 180, y: 235, k: 1.05 } }); s.t('A Colab notebook on GitHub', 340, 215, 'lg', 5); s.t('Explore and prepare the data, then compare at least three models:', 340, 262, '', 5); s.t('accuracy, precision, recall and F1.', 340, 302, '', 5);
-      s.g(`${V}${at(0, 0, fitted(T.peace, 105, 'sa', 8, 3))}`, { 5: { x: 180, y: 465, k: 1.05 } }); s.t('A short video', 340, 445, 'lg', 5); s.t('Your model names your own gestures, frame by frame.', 340, 492, '', 5);
+      s.g(P, { 2: { x: 180, y: 235, k: 1.05 } }); s.t('A Colab notebook on GitHub', 340, 215, 'lg', 2); s.t('It compares at least three models.', 340, 262, '', 2);
+      s.g(`${V}${at(0, 0, fitted(T.peace, 105, 'sa', 8, 3))}`, { 2: { x: 180, y: 465, k: 1.05 } }); s.t('A short video', 340, 445, 'lg', 2); s.t('Your model names your own gestures.', 340, 492, '', 2);
     },
   });
 
