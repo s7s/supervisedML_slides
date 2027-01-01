@@ -14,7 +14,9 @@
     s.g(`<path class="s n sl" d="M${x},${y}H${x + w}"/>${ticks.map((t) => `<text class="m dim" x="${X(t)}" y="${y + 40}">${t}</text>`).join('')}`, keys);
     const E = pts.map(([v, l], i) => s.g(cell(l, r), Object.fromEntries(Object.entries(keys).map(([k, o]) => [k, { x: X(v), y: y - jit[i % jit.length], ...o }])), { d: i * 50 })), cut = s.g(`<rect x="-26" y="${-h - 20}" width="52" height="${h + 40}" fill="transparent"/><path class="s n" style="stroke-width:6" d="M0,${-h - 14}V12"/>`, at);
     const L = names ? names.map((t, i) => s.g(`<text class="bold ${i ? '' : 'e'} ${i ? 'ta' : 'tb'}">${t}</text>`, at)) : [];
-    let last = null; const me = { X, E, cut, y, set(t) { last = t; zone[0].setAttribute('width', t * w); zone[1].setAttribute('x', X(t)); zone[1].setAttribute('width', (1 - t) * w); for (const [e, dx] of [[cut, 0], [L[0], -22], [L[1], 22]]) if (e) { e.style.transition = 'opacity .5s'; e.style.transform = `translate(${X(t) + dx}px,${e === cut ? y : y - h - 18}px)`; } } }; s.on(() => { if (last !== null) me.set(last); }); return me;
+    let last = null; const me = { X, E, cut, y, set(t) { last = t; zone[0].setAttribute('width', t * w); zone[1].setAttribute('x', X(t)); zone[1].setAttribute('width', (1 - t) * w); for (const [e, dx] of [[cut, 0], [L[0], -22], [L[1], 22]]) if (e) { e.style.transition = 'opacity .5s'; e.style.transform = `translate(${X(t) + dx}px,${e === cut ? y : y - h - 18}px)`; }
+      // At the ends, one side is empty and its name has no room.
+      if (L.length) { L[0].firstElementChild.style.opacity = X(t) < 165 ? 0 : 1; L[1].firstElementChild.style.opacity = X(t) > 1115 ? 0 : 1; } } }; s.on(() => { if (last !== null) me.set(last); }); return me;
   };
   /* A 2 × 2 table without a frame. The order of the values is TP, FN, FP, TN. */
   const matrix = (s, { x = 330, y = 250, w = 250, h = 130, rows = ['positive', 'negative'], cols = ['positive', 'negative'], from = [0, 0, 0, 0], heads = 0, big = 'xl', say = true } = {}) => {

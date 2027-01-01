@@ -62,7 +62,7 @@
     say: ['Five questions that we can ask. Which one is first?', 'Let us compare two of them with the 365 days of last year.', 'With only the rain, I am right on 250 days. With only the heat, on 200 days.', 'So the first question is about the rain.'],
     notes: 'How do I know which question is better? I need data. I take all the days of last year, and I decide with one question only. Then I count how many times I was right. With the rain I was right 250 times, and with the heat 200 times. So the rain is the better first question. The numbers are only an example. The idea is important: the data chooses the question, not me.',
     draw(s) {
-      const W = 720; ['Raining?', 'Hot?', 'Hungry?', 'Red car?', 'Monday?'].forEach((t, i) => s.g(`<text class="lg">${t}</text>`, { 0: { x: 60, y: 200 + i * 85 }, 1: i < 2 ? { y: 270 + i * 160 } : { o: 0 } }));
+      const W = 700; ['Raining?', 'Hot?', 'Hungry?', 'Red car?', 'Monday?'].forEach((t, i) => s.g(`<text class="lg">${t}</text>`, { 0: { x: 60, y: 200 + i * 85 }, 1: i < 2 ? { y: 270 + i * 160 } : { o: 0 } }));
       [[250, 'a'], [200, 'b']].forEach(([v, c], i) => { const y = 255 + i * 160; s.g(`<path class="s n sl" style="stroke-width:44;opacity:.35" d="M0,0H${W}"/>`, { 1: { x: 310, y } }); s.pen(`M310,${y}h${W * v / 365}`, 2, `s${c}`).style.strokeWidth = 44; s.t(`${v} days`, 1055, y + 15, 'lg', 2); });
       s.g('<path class="s n sc" style="stroke-width:6" d="M0,0H185"/>', { 3: { x: 60, y: 292 } });
     },

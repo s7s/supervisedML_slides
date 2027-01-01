@@ -41,8 +41,8 @@
     notes: 'After each stage, look at the data and make sure that it is as you expect. Then save it. If something goes wrong later, you start from this file and not from the beginning. We write index equals False, because without it pandas adds one more column with the row numbers.',
     draw(s) {
       code(s, 'clean_data.isna().sum()', 60, 150); ['PassengerId', 'Survived', 'Pclass', 'Name', 'Sex', 'Age', 'SibSp', 'Parch', 'Ticket', 'Fare', 'Embarked'].forEach((t, i) => s.g(`<text class="sm" ${mono}>${t}</text><text class="sm bold ta e" x="260">0</text>`, { 0: { x: 60, y: 200 + i * 34 } }, { d: i * 40 }));
-      code(s, 'clean_data.head()', 460, 150, 1); [['Name', 'Sex', 'Age', 'Embarked'], ['Braund', 'male', '22', 'S'], ['Cumings', 'female', '38', 'C'], ['Heikkinen', 'female', '26', 'S']].forEach((r, j) => r.forEach((t, i) => s.t(t, [460, 660, 830, 960][i], 205 + j * 44, j ? '' : 'bold', 1)));
-      code(s, "clean_data.to_csv('clean.csv', index=False)", 460, 430, 2); s.g(`${ICON.data}<text class="bold" x="62" y="10">clean.csv</text>`, { 2: { x: 505, y: 510, k: 1.2 } });
+      code(s, 'clean_data.head()', 485, 150, 1); [['Name', 'Sex', 'Age', 'Embarked'], ['Braund', 'male', '22', 'S'], ['Cumings', 'female', '38', 'C'], ['Heikkinen', 'female', '26', 'S']].forEach((r, j) => r.forEach((t, i) => s.t(t, [485, 685, 855, 985][i], 205 + j * 44, j ? '' : 'bold', 1)));
+      code(s, "clean_data.to_csv('clean.csv', index=False)", 485, 430, 2); s.g(`${ICON.data}<text class="bold" x="62" y="10">clean.csv</text>`, { 2: { x: 530, y: 510, k: 1.2 } });
     },
   });
 
@@ -86,7 +86,7 @@
     say: ['Only the men. A straight line says: a little fewer survivors with every year.', 'But the real groups are different. The boys survived, and then it is almost flat.', 'With groups, even a linear model can learn this shape.', 'Change the size of a group. Too small gives noise, too large hides the boys.'],
     notes: 'If I give the age as one number, a linear model thinks that the chance goes only up or only down with the age. The real relation is not a line. When I give it groups, the model can learn one weight for each group. For trees this is not necessary, because a tree chooses its own cuts, and cutting before can also lose information. So binning is a tool, not a rule. Compare on the validation data.',
     draw(s) {
-      const g = Plot.axes(s, { x: 110, y: 150, w: 1050, h: 370, xs: [0, 80], ys: [0, 80], xt: [10, 20, 30, 40, 50, 60, 70, 80], yt: [20, 40, 60], yl: '% of men who survived' }); s.t('age', 1220, 552, 'sm e dim'); const box = s.g('<path class="fa" style="stroke:var(--a);stroke-width:3"/>', { 1: {} }).firstElementChild, L = g.line('sb', { 0: {}, 2: { o: .35 } }, 'stroke-width:7'); L.set(...Plot.fit(MEN.map((d) => [d.a, 100 * d.s])));
+      const g = Plot.axes(s, { x: 110, y: 150, w: 1050, h: 370, xs: [0, 80], ys: [0, 80], xt: [10, 20, 30, 40, 50, 60, 70, 80], yt: [20, 40, 60] }); s.t('% of men who survived', 110, 136, 'sm dim'); s.t('age', 1220, 552, 'sm e dim'); const box = s.g('<path class="fa" style="stroke:var(--a);stroke-width:3"/>', { 1: {} }).firstElementChild, L = g.line('sb', { 0: {}, 2: { o: .35 } }, 'stroke-width:7'); L.set(...Plot.fit(MEN.map((d) => [d.a, 100 * d.s])));
       const ctl = s.html(`<div class="ctl" style="left:640px;top:170px">${range('w', 'Years in a group', 2, 40, 10, 1, 280)}</div>`), w = ctl.querySelector('input'), N = word(s, 640, 260, 'lg ta', { 3: {} }); free(w); const go = () => { const W = +w.value; let d = ''; for (let a = 0; a < 80; a += W) { const G = MEN.filter((m) => m.a > a && m.a <= a + W); if (G.length) d += `M${g.X(a)},${g.Y(0)}V${Math.max(g.Y(80), g.Y(share(G)))}H${g.X(Math.min(80, a + W))}V${g.Y(0)}Z`; } box.setAttribute('d', d); N.textContent = `${Math.ceil(80 / W)} groups`; }; w.addEventListener('input', go); s.on((n) => { ctl.style.visibility = n === 3 ? '' : 'hidden'; w.value = 10; go(); });
     },
   });
